@@ -1,0 +1,14 @@
+[project]
+name = "aing-recommender"
+version = "0.1.0"
+description = "Match catalog items with an analysis."
+requires-python = ">=3.12"
+dependencies = ["aing-analyzer", "aing-catalog"]
+
+[tool.uv.sources]
+aing-catalog = { workspace = true }
+aing-analyzer = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

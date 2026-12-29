@@ -1,0 +1,26 @@
+[project]
+name = "aing-api"
+version = "0.1.0"
+description = "HTTP API for sign-in, analysis, preview, and pull requests."
+requires-python = ">=3.12"
+dependencies = [
+    "aing-analyzer",
+    "aing-catalog",
+    "aing-github",
+    "aing-pr-engine",
+    "aing-recommender",
+    "cryptography",
+    "fastapi",
+    "uvicorn",
+]
+
+[tool.uv.sources]
+aing-analyzer = { workspace = true }
+aing-catalog = { workspace = true }
+aing-github = { workspace = true }
+aing-pr-engine = { workspace = true }
+aing-recommender = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
