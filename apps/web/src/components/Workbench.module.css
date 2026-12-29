@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr) 320px;
   align-items: start;
-  gap: 36px;
+  gap: 44px;
 }
 
 .layout[data-preview="true"] {
@@ -30,16 +30,16 @@
   gap: 10px;
   margin: 0 0 2px;
   padding: 7px 10px;
-  border-radius: 9px;
-  font-weight: 600;
+  border-radius: 12px;
+  font-weight: 500;
 }
 
 .folder svg {
-  color: var(--cobalt);
+  color: var(--glow);
 }
 
 .folder:hover:not([data-empty="true"]) {
-  background: #e9ecf2;
+  background: var(--surface);
 }
 
 .folder a {
@@ -50,7 +50,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 9px;
+  border-radius: 12px;
 }
 
 .folder[data-empty="true"] {
@@ -59,20 +59,20 @@
 }
 
 .folder[data-empty="true"] svg {
-  color: #9aa2b3;
+  color: #6e6e73;
 }
 
 .tally {
   margin-left: auto;
   padding: 0 8px;
   border-radius: 999px;
-  background: #e1e5ed;
+  background: var(--raised);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 .tally[data-on="true"] {
-  background: var(--cobalt);
+  background: var(--accent);
   color: #fff;
 }
 
@@ -86,14 +86,14 @@
 }
 
 .quick h2 {
-  font-size: 22px;
+  font-size: 28px;
 }
 
 .empty {
   margin-bottom: 20px;
   padding: 18px 20px;
-  border: 1px dashed #c9ced9;
-  border-radius: 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
   color: var(--sub);
 }
 

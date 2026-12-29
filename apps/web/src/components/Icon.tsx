@@ -2,7 +2,7 @@ import type { Kind } from "@/lib/types";
 import styles from "./Icon.module.css";
 
 const PATHS = {
-  skill: "M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM5 16a4 4 0 0 1 4-4h10",
+  skill: "M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z",
   agent: "M5 9h14v10H5zM12 9V5M9 14h.01M15 14h.01M2.5 13v3M21.5 13v3",
   hook: "M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM9 12l2.2 2.2L15.5 10",
   rule: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
@@ -54,8 +54,8 @@ export function Logo() {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="22" cy="12" r="3.2" fill="var(--sun)" />
-        <circle cx="22" cy="23" r="3.2" fill="var(--sun)" />
+        <circle cx="22" cy="12" r="3.2" fill="#0071e3" />
+        <circle cx="22" cy="23" r="3.2" fill="#0071e3" />
       </svg>
       aing harness
     </span>

@@ -10,11 +10,11 @@
 }
 
 .preset {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
   background: var(--surface);
-  font-weight: 600;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
 }
@@ -22,12 +22,12 @@
 .preset::before {
   content: "+";
   margin-right: 8px;
-  color: var(--cobalt);
+  color: var(--glow);
   font-weight: 700;
 }
 
 .preset:hover {
-  border-color: var(--cobalt);
+  background: var(--raised);
 }
 
 .custom summary {
