@@ -1,0 +1,19 @@
+{
+  "repo": "karpathy/nanoGPT",
+  "commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+  "note": "No dependency file. model.py imports transformers to load pretrained GPT-2 weights.",
+  "units": {
+    ".": [
+      "python",
+      "pytorch",
+      "training_code",
+      "transformers"
+    ],
+    "config": [
+      "python"
+    ],
+    "data": [
+      "python"
+    ]
+  }
+}

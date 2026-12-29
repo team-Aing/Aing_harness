@@ -1,0 +1,40 @@
+{
+  "repo": "BurntSushi/ripgrep",
+  "commit": "496a9db8afade4e21334133af92fabff15f7cf4e",
+  "note": "One Cargo package per unit.",
+  "units": {
+    ".": [
+      "rust"
+    ],
+    "crates/cli": [
+      "rust"
+    ],
+    "crates/globset": [
+      "rust"
+    ],
+    "crates/grep": [
+      "rust"
+    ],
+    "crates/ignore": [
+      "rust"
+    ],
+    "crates/matcher": [
+      "rust"
+    ],
+    "crates/pcre2": [
+      "rust"
+    ],
+    "crates/printer": [
+      "rust"
+    ],
+    "crates/regex": [
+      "rust"
+    ],
+    "crates/searcher": [
+      "rust"
+    ],
+    "fuzz": [
+      "rust"
+    ]
+  }
+}

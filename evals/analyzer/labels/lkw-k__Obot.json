@@ -1,0 +1,17 @@
+{
+  "repo": "lkw-k/Obot",
+  "commit": "af1fa3a68ed94d81e14cdacfe5769a92ee06f27d",
+  "note": "FlagEmbedding runs a local BGE-M3 model behind a FastAPI app, so both embeddings and model_serving apply.",
+  "units": {
+    ".": [
+      "embeddings",
+      "fastapi",
+      "llm-api",
+      "model_serving",
+      "python",
+      "pytorch",
+      "ruff",
+      "vector-db"
+    ]
+  }
+}
