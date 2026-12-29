@@ -4,6 +4,7 @@
   "note": "No dependency file. model.py imports transformers to load pretrained GPT-2 weights.",
   "units": {
     ".": [
+      "notebooks",
       "python",
       "pytorch",
       "training_code",
