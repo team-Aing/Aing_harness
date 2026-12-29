@@ -186,6 +186,103 @@ describe("workbench", () => {
     await new Promise((done) => setTimeout(done, 20));
     expect(screen.queryByText("slow")).toBeNull();
   });
+
+  it("does not preview while a typed branch is not loaded", async () => {
+    const { user, calls, click } = await start();
+    await click("확실한 항목만");
+    await user.type(screen.getByLabelText("기준 브랜치"), "2");
+    screen.getByText("바꾼 기준 브랜치를 먼저 불러와 주세요.");
+    await click("변경 파일 미리보기");
+    expect(calls.some((call) => call.path === "/api/preview")).toBe(false);
+  });
+
+  it("does not resend a PR request whose result is unknown", async () => {
+    const { calls, click } = await start({ "/api/pr": () => [500, null] });
+    await click("확실한 항목만");
+    await click("변경 파일 미리보기");
+    await screen.findByText("a.md");
+    screen.getByText(
+      (_, node) => node?.tagName === "P" && node.textContent === "main 브랜치로 PR을 보내요.",
+    );
+    await click("PR 만들기");
+    await screen.findByText(/PR이 만들어졌는지 확인하지 못했어요/);
+    const link = screen.getByRole("link", { name: "GitHub에서 PR 목록 보기" });
+    expect(link.getAttribute("href")).toBe("https://github.com/octo/vision/pulls");
+    expect(prButton().disabled).toBe(true);
+    await click("새로 미리보기");
+    await vi.waitFor(() => expect(prButton().disabled).toBe(false));
+    expect(calls.filter((call) => call.path === "/api/pr")).toHaveLength(1);
+  });
+
+  it("stays in the preview until the PR is created, then focuses the result", async () => {
+    let release = () => {};
+    const { click } = await start({
+      "/api/pr": async () => {
+        await new Promise<void>((done) => (release = done));
+        return [200, { number: 7, url: "https://example.com/7", branch: "harness/x" }];
+      },
+    });
+    await click("확실한 항목만");
+    await click("변경 파일 미리보기");
+    await screen.findByText("a.md");
+    await click("PR 만들기");
+    const back = screen.getByRole("button", { name: "선택으로 돌아가기" }) as HTMLButtonElement;
+    expect(back.disabled).toBe(true);
+    release();
+    await screen.findByText(/PR #7/);
+    expect(back.disabled).toBe(false);
+    expect(document.activeElement?.textContent).toContain("PR #7");
+  });
+
+  it("focuses a PR error and names the blocked path", async () => {
+    const { click } = await start({
+      "/api/pr": () => [
+        400,
+        { error: { code: "blocked_path", message: "Cannot write .claude/x", retry_after: null } },
+      ],
+    });
+    await click("확실한 항목만");
+    await click("변경 파일 미리보기");
+    await screen.findByText("a.md");
+    await click("PR 만들기");
+    await screen.findByText("Cannot write .claude/x");
+    expect(document.activeElement?.textContent).toContain("Cannot write .claude/x");
+  });
+
+  it("keeps focus and the open diff when a conflict is resolved", async () => {
+    const { user, click } = await start({
+      "/api/preview": (body) => [
+        200,
+        preview([
+          added,
+          {
+            ...conflict,
+            status: Object.keys(body.conflict_choices).length ? "updated" : "conflict",
+          },
+        ]),
+      ],
+    });
+    await click("확실한 항목만");
+    await click("변경 파일 미리보기");
+    await user.click(await screen.findByText("b.md"));
+    screen.getByText(/차이를 보여줄 수 없는 파일/);
+    await click("하네스 파일로 바꾸기", "radio");
+    await vi.waitFor(() => expect(prButton().disabled).toBe(false));
+    expect(document.activeElement).toBe(
+      screen.getByRole("radio", { name: "하네스 파일로 바꾸기" }),
+    );
+    screen.getByText(/차이를 보여줄 수 없는 파일/);
+  });
+
+  it("shows that a file kept by an earlier run stays kept", async () => {
+    const { click } = await start({
+      "/api/preview": () => [200, preview([{ ...conflict, status: "kept" }])],
+    });
+    await click("확실한 항목만");
+    await click("변경 파일 미리보기");
+    const keep = (await screen.findByRole("radio", { name: "내 파일 유지" })) as HTMLInputElement;
+    expect(keep.checked).toBe(true);
+  });
 });
 
 describe("home", () => {

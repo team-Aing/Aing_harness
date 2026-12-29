@@ -1,4 +1,4 @@
-import { isOutdated, type Preview } from "@/lib/usePreview";
+import { needsNewPreview, type Preview } from "@/lib/usePreview";
 import styles from "./ActionBar.module.css";
 
 function blockedReason(preview: Preview, readOnly: boolean): string | null {
@@ -6,7 +6,7 @@ function blockedReason(preview: Preview, readOnly: boolean): string | null {
   if (preview.pending) return "미리보기를 불러오는 중이에요.";
   if (!preview.data || preview.error) return "미리보기가 있어야 PR을 만들 수 있어요.";
   if (preview.stale) return "선택이 바뀌었어요. 다시 미리봐 주세요.";
-  if (isOutdated(preview.pr.error)) return "새 미리보기를 확인해 주세요.";
+  if (needsNewPreview(preview.pr.error)) return "새 미리보기를 확인해 주세요.";
   const conflicts = preview.data.files.filter((file) => file.status === "conflict").length;
   if (conflicts) return `충돌 파일 ${conflicts}개에서 어떻게 할지 골라 주세요.`;
   if (!preview.data.files.some((f) => f.status === "added" || f.status === "updated"))
@@ -19,21 +19,25 @@ export function ActionBar({
   inPreview,
   preview,
   readOnly,
+  branchEdited,
   onPreview,
 }: {
   count: number;
   inPreview: boolean;
   preview: Preview;
   readOnly: boolean;
+  branchEdited: boolean;
   onPreview: () => void;
 }) {
   const reason = inPreview
     ? blockedReason(preview, readOnly)
     : count === 0
       ? "항목을 먼저 골라 주세요."
-      : preview.stale
-        ? "선택이 바뀌어서 이전 미리보기는 쓸 수 없어요."
-        : null;
+      : branchEdited
+        ? "바꾼 기준 브랜치를 먼저 불러와 주세요."
+        : preview.stale
+          ? "선택이 바뀌어서 이전 미리보기는 쓸 수 없어요."
+          : null;
 
   return (
     <div className={styles.bar}>
@@ -47,7 +51,7 @@ export function ActionBar({
         <button
           type="button"
           className="primary"
-          disabled={count === 0}
+          disabled={count === 0 || branchEdited}
           aria-describedby="action-reason"
           onClick={onPreview}
         >

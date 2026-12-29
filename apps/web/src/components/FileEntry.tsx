@@ -32,6 +32,7 @@ export function FileEntry({
   const added = count(file.diff, "+");
   const removed = count(file.diff, "-");
   const [open, setOpen] = useState(false);
+  const selected = choice ?? (file.status === "kept" ? "keep" : undefined);
   const choosable = file.status === "conflict" || file.status === "kept" || choice !== undefined;
 
   return (
@@ -46,7 +47,11 @@ export function FileEntry({
           (file.diff ? (
             <DiffView diff={file.diff} />
           ) : (
-            <p className="muted">보여줄 차이가 없어요.</p>
+            <p className="muted">
+              {file.status === "unchanged"
+                ? "바뀌는 내용이 없어요."
+                : "글자로 차이를 보여줄 수 없는 파일이에요. 저장소에서 직접 확인해 주세요."}
+            </p>
           ))}
       </details>
       {choosable && (
@@ -57,7 +62,7 @@ export function FileEntry({
               <input
                 type="radio"
                 name={`choice:${file.path}`}
-                checked={choice === value}
+                checked={selected === value}
                 onChange={() => onChoose(value)}
               />
               {label}

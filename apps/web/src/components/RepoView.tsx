@@ -91,6 +91,7 @@ function Analysis({ repo, catalog }: { repo: Repo; catalog: CatalogResponse }) {
           repo={repo}
           catalog={catalog}
           result={analysis.data}
+          branchEdited={draft.trim() !== branch}
           inPreview={inPreview}
           onViewChange={setInPreview}
         />

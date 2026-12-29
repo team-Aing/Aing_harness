@@ -49,15 +49,15 @@ export function toApiError(error: unknown): ApiError {
   return error instanceof ApiError ? error : new ApiError(-1, "unknown", "");
 }
 
-export const CODE_MESSAGE: Record<string, string> = {
+const CODE_MESSAGE: Record<string, string> = {
   base_changed: "그사이 기준 브랜치가 바뀌었어요.",
   preview_changed: "미리본 내용과 지금 결과가 달라졌어요.",
   empty_repository: "아직 커밋이 없는 저장소예요. 첫 커밋을 올린 뒤 다시 시도해 주세요.",
   no_write_access: "이 저장소에 쓸 권한이 없어요.",
   item_conflict: "함께 쓸 수 없는 항목을 골랐어요.",
-  invalid_unit: "이름에 지원하지 않는 문자가 있는 폴더가 포함됐어요.",
+  invalid_unit: "고른 폴더가 지금 저장소에 없거나 이름에 지원하지 않는 문자가 있어요.",
   truncated_tree: "파일이 너무 많아서 안전하게 비교할 수 없는 저장소예요.",
-  invalid_settings: "기존 설정 파일의 JSON이 올바르지 않아요. 파일을 고친 뒤 다시 시도해 주세요.",
+  invalid_settings: "기존 설정 파일을 읽을 수 없는 형식이에요. 파일을 고친 뒤 다시 시도해 주세요.",
   invalid_manifest: "기존 .harness.json이 올바르지 않아요. 파일을 고친 뒤 다시 시도해 주세요.",
   blocked_path: "파일을 넣을 자리에 다른 파일이나 링크가 있어요.",
 };

@@ -25,12 +25,14 @@ export function Workbench({
   repo,
   catalog,
   result,
+  branchEdited,
   inPreview,
   onViewChange,
 }: {
   repo: Repo;
   catalog: CatalogResponse;
   result: AnalyzeResponse;
+  branchEdited: boolean;
   inPreview: boolean;
   onViewChange: (inPreview: boolean) => void;
 }) {
@@ -101,12 +103,20 @@ export function Workbench({
           </div>
         </div>
       </div>
-      {inPreview && <PreviewView preview={preview} onBack={() => onViewChange(false)} />}
+      {inPreview && (
+        <PreviewView
+          repo={repo}
+          branch={result.base_branch}
+          preview={preview}
+          onBack={() => onViewChange(false)}
+        />
+      )}
       <ActionBar
         count={count}
         inPreview={inPreview}
         preview={preview}
         readOnly={!repo.can_write}
+        branchEdited={branchEdited}
         onPreview={() => {
           onViewChange(true);
           preview.open();

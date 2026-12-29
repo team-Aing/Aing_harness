@@ -1,4 +1,7 @@
-import { type ApiError, CODE_MESSAGE, errorMessage } from "@/lib/api";
+import { type ApiError, errorMessage } from "@/lib/api";
+
+// These messages already say everything the server does.
+const SELF_EXPLAINED = ["base_changed", "preview_changed", "empty_repository", "no_write_access"];
 
 export function ErrorNotice({
   error,
@@ -9,11 +12,11 @@ export function ErrorNotice({
   onRetry?: () => void;
   retryLabel?: string;
 }) {
-  // The server explains the remaining rejected requests in English.
+  // The server names the file, folder, or item in English.
   const showDetail =
     (error.status === 400 || error.status === 409) &&
     error.detail !== "" &&
-    !Object.hasOwn(CODE_MESSAGE, error.code);
+    !SELF_EXPLAINED.includes(error.code);
 
   return (
     <div className="notice error" role="alert">
