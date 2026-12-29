@@ -1,6 +1,6 @@
 # aing_harness Specification
 
-Status: Approved v3 (2026-12-29)
+Status: Approved v4 (2026-12-29)
 Owner: solo project, built from scratch
 Audience: the owner first. Members of the Aing club may be added later. There is no public release.
 
@@ -68,7 +68,7 @@ It provides everything the School-of-Company harness provides, and adds coverage
 | F-04 | Recommend items with a reason. Warn about items that do not fit, but allow them | Base |
 | F-05 | Offer stackable presets and save custom presets in the browser | Base |
 | F-06 | Filter by Claude Code or Codex, and select or clear a whole group | Base |
-| F-07 | Include hook dispatchers, settings, and shared documents that selected items need | Base |
+| F-07 | Include hook registrations and shared documents that selected items need | Base |
 | F-08 | Merge into an existing `settings.json` without removing the user's entries | Base |
 | F-09 | Send only files whose content or executable mode differs | Base |
 | F-10 | Match the target repository's PR title convention and list the items in the PR body | Base |
@@ -134,6 +134,7 @@ Every item type has an `item.yaml`. CI fails if it is missing or invalid.
 id: ultralytics-finetune
 kind: skill            # skill | agent | hook | rule
 version: 1.0.0         # semantic version
+area: training         # groups items in the catalog
 platforms: [claude, codex]
 summary: Fine-tune and evaluate Ultralytics YOLO models.
 scope: unit            # repo | unit
@@ -148,6 +149,8 @@ verified_with:
   claude_code: null    # version used for the last manual check
   codex: null
 ```
+
+A hook also names when it runs, for example `hook: {event: PreToolUse, matcher: "Bash|PowerShell"}`.
 
 An item with no requirements is stack-neutral. Requirements must be explicit and are never inferred from the item name.
 
@@ -246,6 +249,8 @@ apps/
   api/                 FastAPI app
 packages/
   analyzer/
+  catalog/             Catalog loader, shared by the API and the updater
+  github/              GitHub client, shared by the API and the updater
   recommender/
   pr_engine/
   updater/
@@ -271,6 +276,7 @@ All endpoints except sign-in and the callback require a session.
 | `GET /auth/github` | Start GitHub sign-in |
 | `GET /auth/github/callback` | Verify state and create the session |
 | `POST /auth/logout` | End the session |
+| `GET /me` | Return the signed-in user |
 | `GET /repos` | List repositories available to both the user and the App |
 | `GET /catalog` | List items, requirements, and presets |
 | `POST /analyze` | Return units, evidence, and recommendations |
@@ -309,7 +315,7 @@ The response contains `base_sha`, `preview_digest`, and each file's path, status
 ### 9.1 Planning
 
 1. Resolve the base branch to a commit SHA and read its tree.
-2. Expand the selection with hook dispatchers, settings, and shared documents.
+2. Expand the selection with hook registrations and shared documents. Hooks are registered directly in the settings file, without a dispatcher.
 3. Render scoped content for the selected units.
 4. Compare Git blob SHA and file mode with the base tree.
 5. Classify each file as `added`, `updated`, `unchanged`, or `conflict`.
@@ -354,7 +360,7 @@ Create one tree, one commit, one `harness/<timestamp>` branch, and one PR. Scrip
   "catalog_version": "1.0.0",
   "platforms": ["claude"],
   "auto_update": false,
-  "shared_files": {".claude/hooks/<dispatcher>": "<blob-sha>"},
+  "shared_files": {"<shared-document>": "<blob-sha>"},
   "kept_files": [],
   "items": [
     {
@@ -367,7 +373,7 @@ Create one tree, one commit, one `harness/<timestamp>` branch, and one PR. Scrip
 }
 ```
 
-`shared_files` lists dispatchers and shared documents that belong to no single item. The manifest contains no timestamps, so an unchanged selection produces an identical file.
+`shared_files` lists shared documents that belong to no single item. The manifest contains no timestamps, so an unchanged selection produces an identical file.
 
 ## 10. Updates
 
@@ -383,6 +389,7 @@ Create one tree, one commit, one `harness/<timestamp>` branch, and one PR. Scrip
 
 - Allow only GitHub user IDs listed in the server's `ALLOWED_GITHUB_USER_IDS` setting. It starts with the owner only. An empty list denies everyone.
 - Check the user's access on the server for every repository request. Never trust an installation ID from the client.
+- Read and write repositories with the signed-in user's own GitHub App token, which GitHub limits to what both the user and the App can reach. Only the updater needs the App private key.
 - Require write permission for `POST /pr`.
 - Limit the GitHub App to Contents write, Pull requests write, and Metadata read.
 - Store user tokens in encrypted, HttpOnly, Secure, SameSite cookies. Keep the App private key on the server only.

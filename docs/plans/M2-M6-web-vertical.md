@@ -8,7 +8,9 @@
 
 **Execution:** The main session owns the interfaces, integration, and review. Sonnet agents implement in parallel, each with its own directories. The interfaces are the `models.py` files and `apps/web/src/lib/types.ts`.
 
-## Additions to the spec that need owner review
+## Additions to the spec
+
+The owner approved these on 2026-12-29. They are part of `spec.md` v4.
 
 - `GET /me` returns the signed-in user.
 - `item.yaml` gains `area` (for grouping) and, for hooks, `hook: {event, matcher}`.
