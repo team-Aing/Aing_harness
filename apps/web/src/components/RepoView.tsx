@@ -26,8 +26,9 @@ export function RepoView({ owner, name }: { owner: string; name: string }) {
   return (
     <main className="page">
       <Header />
-      <h1 className="mono" style={{ fontSize: 28 }}>
-        {owner}/{name}
+      <h1 style={{ fontFamily: "var(--mono)" }}>
+        {owner}/<wbr />
+        {name}
       </h1>
       {setup.loading && <p role="status">저장소 정보를 불러오는 중이에요.</p>}
       {setup.error && <ErrorNotice error={setup.error} onRetry={setup.retry} />}
