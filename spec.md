@@ -1,6 +1,6 @@
 # aing_harness Specification
 
-Status: Draft v2 (2026-12-29)
+Status: Approved v3 (2026-12-29)
 Owner: solo project, built from scratch
 Audience: the owner first. Members of the Aing club may be added later. There is no public release.
 
@@ -43,7 +43,7 @@ It provides everything the School-of-Company harness provides, and adds coverage
 | --- | --- |
 | Item | One installable skill, agent, hook, or rule |
 | Item type | An item counted once, even if it ships for both platforms |
-| Unit | A directory with its own detected stack, such as `frontend/` |
+| Unit | A directory with its own detected stack, such as `frontend/`. The repository root is written as `.` |
 | Target repository | The repository that receives the pull request |
 | Manifest | `.harness.json` in the target repository |
 
@@ -140,6 +140,7 @@ scope: unit            # repo | unit
 requires:
   all_stacks: [ultralytics]
   any_stacks: []
+  tools: []
   signals: [training_code]
 conflicts: []
 shared: []             # shared documents to include
@@ -149,6 +150,8 @@ verified_with:
 ```
 
 An item with no requirements is stack-neutral. Requirements must be explicit and are never inferred from the item name.
+
+Everything listed in `all_stacks`, `tools`, and `signals` must be present, plus at least one of `any_stacks` when that list is not empty. A `unit` item is matched against each unit separately. A `repo` item matches when at least one unit meets all of its requirements.
 
 ### 5.5 Item quality bar
 
@@ -164,12 +167,15 @@ An item can be added to the catalog only when:
 
 ### 6.1 Finding units
 
-1. Fetch the repository tree with one recursive request.
+The analyzer receives a snapshot: the commit SHA, the file list, a truncation flag, and the contents of selected files. It first names the files it needs from the file list, and the caller loads them. The M1 CLI builds the snapshot from a local Git clone. The API builds it from GitHub.
+
+1. Read the full file list. The API gets it with one recursive tree request.
 2. Ignore vendored, generated, and dependency directories, including `node_modules`, `.venv`, `dist`, and `build`.
-3. Treat each directory containing a dependency file as a unit.
-4. If a directory has Python code but no dependency file, parse imports from a limited number of files.
-5. Assign repository-wide files, such as CI configuration, to the root unit.
-6. If GitHub reports a truncated tree, return a partial result with a warning. Never report missing evidence as proof that a stack is absent.
+3. Treat each directory containing a dependency file as a unit: `pyproject.toml`, `requirements*.txt`, `setup.py`, `environment.yml`, `package.json`, `Cargo.toml`, or a Gradle or Maven build file. The root is always a unit. A file belongs to its nearest enclosing unit.
+4. If Python code belongs to the root unit and the root has no Python dependency file, treat its top-level directory as a unit.
+5. Read up to 40 source files in every Python unit to find imports and code signals such as training code. Parse them without executing them. Warn when the limit is reached.
+6. Assign repository-wide files, such as CI configuration, to the root unit.
+7. If the file list is truncated, return a partial result with a warning. Never report missing evidence as proof that a stack is absent.
 
 ### 6.2 Signals
 
@@ -191,10 +197,13 @@ Training code means evidence such as an optimizer step, a backward pass, a train
 
 ### 6.3 Output
 
+`strength` is `strong` for a declared dependency, configuration file, or code signal, and `weak` for indirect evidence such as an import without a declared dependency. `warnings` lists everything that could not be read or was left out.
+
 ```json
 {
   "commit": "<sha>",
   "partial": false,
+  "warnings": [],
   "units": [
     {
       "path": "ml",
@@ -213,7 +222,7 @@ Training code means evidence such as an optimizer step, a backward pass, a train
 
 - **Strong:** every requirement is met by a declared dependency, configuration file, or code signal.
 - **Possible:** the item is stack-neutral or supported only by indirect evidence.
-- **Not applicable:** at least one requirement is missing. The UI names it.
+- **Not applicable:** at least one requirement is missing. The UI names it. In a partial result, the UI says "not found in a partial scan" instead of claiming it is absent.
 
 "Select all matching" selects strong and possible items. "Strong matches only" selects strong items. The user can override either choice.
 
@@ -281,6 +290,8 @@ All endpoints except sign-in and the callback require a session.
 }
 ```
 
+`units` is omitted for items with `repo` scope. `conflict_choices` maps a file path to `keep` or `replace`.
+
 The response contains `base_sha`, `preview_digest`, and each file's path, status, and diff. `POST /pr` accepts the same body plus those two values. The server recalculates the preview and rejects the request if either value differs.
 
 | Status | Case |
@@ -304,11 +315,17 @@ The response contains `base_sha`, `preview_digest`, and each file's path, status
 5. Classify each file as `added`, `updated`, `unchanged`, or `conflict`.
 6. Exclude unchanged files.
 
+Release 1 never deletes files. When an installed item is no longer selected, its files stay and the PR body says so.
+
 If the base tree is truncated, stop with an error. Do not guess which files exist.
 
 ### 9.2 Conflicts
 
 A file is a conflict when it already exists with different content and either the manifest does not list it or its hash differs from the installed hash. The user must choose to keep or replace it. aing_harness never overwrites it silently.
+
+A kept file is recorded in the manifest's `kept_files` and is not reported as a conflict again. The user can still choose to replace it later.
+
+Two files are exempt because they are merged or generated: settings files follow section 9.3, and `.harness.json` is rewritten by the PR engine. An existing `.harness.json` that is invalid stops the run with an error.
 
 ### 9.3 Settings merge
 
@@ -337,6 +354,8 @@ Create one tree, one commit, one `harness/<timestamp>` branch, and one PR. Scrip
   "catalog_version": "1.0.0",
   "platforms": ["claude"],
   "auto_update": false,
+  "shared_files": {".claude/hooks/<dispatcher>": "<blob-sha>"},
+  "kept_files": [],
   "items": [
     {
       "id": "ultralytics-finetune",
@@ -347,6 +366,8 @@ Create one tree, one commit, one `harness/<timestamp>` branch, and one PR. Scrip
   ]
 }
 ```
+
+`shared_files` lists dispatchers and shared documents that belong to no single item. The manifest contains no timestamps, so an unchanged selection produces an identical file.
 
 ## 10. Updates
 
@@ -377,18 +398,20 @@ Create one tree, one commit, one `harness/<timestamp>` branch, and one PR. Scrip
 - Report lint and type errors back to the agent instead of hiding them.
 - Block only actions that are hard to reverse or that expose secrets.
 - Work on macOS, Linux, and Windows with Git Bash, without extra packages such as `jq`.
+- Write hooks in Node.js using only its standard library. The PR body states that Node.js is required.
 - `weight-guard` checks staged files for formats such as `.pt`, `.pth`, `.onnx`, and `.safetensors`, configured dataset paths, and a size limit. Files tracked by Git LFS are allowed.
 
 ## 13. Milestones
 
-Release 1 is complete after M7.
+Release 1 is complete after M7. M8 follows it and delivers the full measurement for goal 6. Work through the rows in order.
 
 | ID | Deliverable | Acceptance criteria |
 | --- | --- | --- |
-| M1 | Analyzer CLI | Precision of at least 90% on 10 hand-labeled repositories. Recall is reported too |
+| M1 | Analyzer CLI | Precision of at least 90% on 10 hand-labeled repositories. Recall is reported too. See the measurement below |
 | M2 | PR engine | Existing hooks survive. A second run after merging reports no changes |
+| S1 | Vertical slice: metadata validation, recommender, and three items (`weight-guard`, `pytorch-training`, `leakage-checker`) | The three items reach a real repository in one PR created from the command line. The small evaluation is reported |
 | M3 | 55 base item types, in the order below | Every reference item has a matching role. All structural tests pass |
-| M4 | 17 new item types | Vision, language model, and RAG repositories receive different recommendations |
+| M4 | The remaining 14 new item types | Vision, language model, and RAG repositories receive different recommendations |
 | M5 | API and sign-in | Accounts outside the allowlist and repositories the user cannot access are rejected |
 | M6 | Web and deployment | The owner completes the full flow on three real repositories |
 | M7 | Bulk updates | Only changed, opted-in repositories receive one PR each |
@@ -396,7 +419,9 @@ Release 1 is complete after M7.
 
 Within M3, build general and Python items first, then JavaScript and TypeScript, then Java, Kotlin, and Rust.
 
-Build a vertical slice first: M1, M2, and three items (`weight-guard`, `pytorch-training`, `leakage-checker`). Run a small evaluation on that slice before writing the rest of the catalog.
+**M1 measurement:** label each repository before running the analyzer on it. One result is a repository, a unit path, and a stack, tool, or signal. Pool the results from all 10 repositories to calculate precision and recall. Do not use these repositories as development fixtures.
+
+**S1 evaluation:** 2 AI tasks, with and without the harness, 3 times each: 12 runs in total. It comes before the rest of the catalog so that it can change how the remaining items are written.
 
 ## 14. Testing
 
