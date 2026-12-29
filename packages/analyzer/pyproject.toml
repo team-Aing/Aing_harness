@@ -1,0 +1,13 @@
+[project]
+name = "aing-analyzer"
+version = "0.1.0"
+description = "Detect stacks, tools, and code signals in each directory of a repository."
+requires-python = ">=3.12"
+dependencies = ["packaging", "pyyaml"]
+
+[project.scripts]
+aing-analyze = "aing_analyzer.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -1,0 +1,28 @@
+[project]
+name = "aing-harness"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["aing-analyzer"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+aing-analyzer = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["evals/analyzer"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".eval-cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
