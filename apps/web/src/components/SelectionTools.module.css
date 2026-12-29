@@ -1,30 +1,66 @@
 .tools {
-  position: sticky;
-  top: 24px;
   display: grid;
-  gap: 24px;
-}
-
-.tools legend {
-  margin-bottom: 8px;
-}
-
-.tools p {
-  margin: 0;
+  gap: 28px;
 }
 
 .stack {
   display: grid;
   gap: 8px;
+  margin-top: 10px;
 }
 
-@media (max-width: 860px) {
+.preset {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset::before {
+  content: "+";
+  margin-right: 8px;
+  color: var(--cobalt);
+  font-weight: 700;
+}
+
+.preset:hover {
+  border-color: var(--cobalt);
+}
+
+.custom summary {
+  font-weight: 700;
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-top: 8px;
+}
+
+.saved span {
+  margin-right: auto;
+}
+
+.save,
+.save label {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 1100px) {
   .tools {
-    position: static;
+    gap: 16px;
   }
 
   .stack {
     display: flex;
     flex-wrap: wrap;
+    gap: 8px 16px;
   }
 }

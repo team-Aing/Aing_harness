@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { CustomPreset } from "@/lib/customPresets";
+import styles from "./SelectionTools.module.css";
 
 export function CustomPresets({
   presets,
@@ -19,22 +20,21 @@ export function CustomPresets({
   const [name, setName] = useState("");
 
   return (
-    <details>
+    <details className={styles.custom}>
       <summary>내 프리셋 {presets.length}개</summary>
       {presets.map((preset) => (
-        <div key={preset.name} className="row" style={{ marginTop: 8 }}>
+        <div key={preset.name} className={styles.saved}>
           <span>{preset.name}</span>
-          <button type="button" className="button" onClick={() => onApply(preset)}>
+          <button type="button" className="link" onClick={() => onApply(preset)}>
             더하기
           </button>
-          <button type="button" className="button" onClick={() => onDelete(preset.name)}>
+          <button type="button" className="link" onClick={() => onDelete(preset.name)}>
             지우기
           </button>
         </div>
       ))}
       <form
-        className="row"
-        style={{ marginTop: 8 }}
+        className={styles.save}
         onSubmit={(event) => {
           event.preventDefault();
           if (!name.trim() || !selectedIds.length) return;
@@ -42,7 +42,7 @@ export function CustomPresets({
           setName("");
         }}
       >
-        <label className="row">
+        <label>
           프리셋 이름
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
         </label>

@@ -21,7 +21,9 @@ export function HomeView() {
       {me.error ? (
         <ErrorNotice error={me.error} onRetry={me.retry} />
       ) : (
-        <p role="status">불러오는 중이에요.</p>
+        <p role="status" className="loading">
+          불러오는 중이에요.
+        </p>
       )}
     </main>
   );
@@ -30,12 +32,18 @@ export function HomeView() {
 function Repositories({ login }: { login: string }) {
   const repos = useRequest("repos", () => api<ReposResponse>("/repos"));
   return (
-    <main className="page">
+    <>
       <Header login={login} />
-      <h1>저장소 고르기</h1>
-      {repos.loading && <p role="status">저장소를 불러오는 중이에요.</p>}
-      {repos.error && <ErrorNotice error={repos.error} onRetry={repos.retry} />}
-      {repos.data && <RepoList {...repos.data} />}
-    </main>
+      <main className="page">
+        <h1>어떤 저장소에 설정을 넣을까요?</h1>
+        {repos.loading && (
+          <p role="status" className="loading">
+            저장소를 불러오는 중이에요.
+          </p>
+        )}
+        {repos.error && <ErrorNotice error={repos.error} onRetry={repos.retry} />}
+        {repos.data && <RepoList {...repos.data} />}
+      </main>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import type { Repo } from "@/lib/types";
 import { isUnknownResult, needsNewPreview, type Preview } from "@/lib/usePreview";
 import { ErrorNotice } from "./ErrorNotice";
 import { FileEntry } from "./FileEntry";
+import { Icon } from "./Icon";
 import { PrResult } from "./PrResult";
 import styles from "./FileEntry.module.css";
 
@@ -28,17 +29,22 @@ export function PreviewView({
   }, [pr.data, pr.error]);
 
   return (
-    <section aria-labelledby="preview-heading" style={{ marginBottom: 24 }}>
-      <button type="button" className="button" disabled={pr.sending} onClick={onBack}>
+    <section aria-labelledby="preview-heading">
+      <button type="button" className={styles.back} disabled={pr.sending} onClick={onBack}>
+        <Icon name="back" />
         선택으로 돌아가기
       </button>
-      <h2 id="preview-heading" ref={heading} tabIndex={-1} style={{ marginTop: 16 }}>
+      <h2 id="preview-heading" ref={heading} tabIndex={-1} className={styles.heading}>
         변경 파일 미리보기
       </h2>
-      <p>
+      <p className={styles.target}>
         <code>{branch}</code> 브랜치로 PR을 보내요.
       </p>
-      {preview.pending && <p role="status">미리보기를 불러오는 중이에요.</p>}
+      {preview.pending && (
+        <p role="status" className="loading">
+          미리보기를 불러오는 중이에요.
+        </p>
+      )}
       {preview.error && <ErrorNotice error={preview.error} onRetry={preview.retry} />}
       {preview.stale && !preview.pending && (
         <div className="notice error" role="alert">
@@ -95,7 +101,7 @@ export function PreviewView({
               aria-label={STATUS_LABEL[status]}
             >
               <h3>
-                {STATUS_LABEL[status]} {files.length}개
+                <span className={styles.status}>{STATUS_LABEL[status]}</span> {files.length}개
               </h3>
               {files.map((file) => (
                 <FileEntry

@@ -1,4 +1,7 @@
 import { needsNewPreview, type Preview } from "@/lib/usePreview";
+import { sectionName } from "@/lib/labels";
+import type { CatalogItem } from "@/lib/types";
+import { KindTile } from "./Icon";
 import styles from "./ActionBar.module.css";
 
 function blockedReason(preview: Preview, readOnly: boolean): string | null {
@@ -16,6 +19,7 @@ function blockedReason(preview: Preview, readOnly: boolean): string | null {
 
 export function ActionBar({
   count,
+  chosen,
   inPreview,
   preview,
   readOnly,
@@ -23,6 +27,7 @@ export function ActionBar({
   onPreview,
 }: {
   count: number;
+  chosen: { section: string; chosen: CatalogItem[] }[];
   inPreview: boolean;
   preview: Preview;
   readOnly: boolean;
@@ -40,11 +45,28 @@ export function ActionBar({
           : null;
 
   return (
-    <div className={styles.bar}>
+    <aside className={styles.panel} aria-label="PR에 담을 항목">
       <p className={styles.count} role="status">
-        {count}개 항목을 골랐어요
+        <strong>{count}개</strong> 항목을 골랐어요
       </p>
-      <p className="muted" id="action-reason" role="status">
+      {chosen.length > 0 && (
+        <div className={styles.list}>
+          {chosen.map(({ section, chosen: items }) => (
+            <section key={section}>
+              <h3>{sectionName(section)}</h3>
+              <ul>
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <KindTile kind={item.kind} small />
+                    {item.id}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+      <p className={styles.reason} id="action-reason" role="status">
         {inPreview && preview.pr.data ? "" : reason}
       </p>
       {!inPreview && (
@@ -69,6 +91,6 @@ export function ActionBar({
           {preview.pr.sending ? "PR을 만드는 중이에요" : "PR 만들기"}
         </button>
       )}
-    </div>
+    </aside>
   );
 }

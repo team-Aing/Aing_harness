@@ -1,13 +1,125 @@
 .layout {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 40px;
+  grid-template-columns: 232px minmax(0, 1fr) 320px;
   align-items: start;
+  gap: 36px;
 }
 
-@media (max-width: 860px) {
-  .layout {
+.layout[data-preview="true"] {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.side {
+  position: sticky;
+  top: calc(var(--header) + 24px);
+  display: grid;
+  gap: 32px;
+  max-height: calc(100vh - var(--header) - 48px);
+  overflow-y: auto;
+}
+
+.sideTitle {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.folder {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 2px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.folder svg {
+  color: var(--cobalt);
+}
+
+.folder:hover:not([data-empty="true"]) {
+  background: #e9ecf2;
+}
+
+.folder a {
+  text-decoration: none;
+}
+
+.folder a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+}
+
+.folder[data-empty="true"] {
+  color: var(--sub);
+  font-weight: 400;
+}
+
+.folder[data-empty="true"] svg {
+  color: #9aa2b3;
+}
+
+.tally {
+  margin-left: auto;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #e1e5ed;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tally[data-on="true"] {
+  background: var(--cobalt);
+  color: #fff;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.quick h2 {
+  font-size: 22px;
+}
+
+.empty {
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px dashed #c9ced9;
+  border-radius: 14px;
+  color: var(--sub);
+}
+
+.empty li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 10px;
+}
+
+@media (max-width: 1100px) {
+  .layout,
+  .layout[data-preview="true"] {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+  }
+
+  .side {
+    position: static;
+    max-height: none;
+    gap: 20px;
+  }
+
+  /* The sections follow right below, so the folder list would only push them down. */
+  .side nav {
+    display: none;
   }
 }

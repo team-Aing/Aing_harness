@@ -3,13 +3,7 @@
 import { useState } from "react";
 import { loadPresets, storePresets, type CustomPreset } from "@/lib/customPresets";
 import { PLATFORM_LABEL } from "@/lib/labels";
-import {
-  applyPreset,
-  PLATFORMS,
-  selectMatching,
-  type Recommendations,
-  type Selection,
-} from "@/lib/selection";
+import { applyPreset, PLATFORMS, type Recommendations, type Selection } from "@/lib/selection";
 import type { CatalogItem, Platform, Preset } from "@/lib/types";
 import { CustomPresets } from "./CustomPresets";
 import styles from "./SelectionTools.module.css";
@@ -52,7 +46,7 @@ export function SelectionTools({
     <div className={styles.tools}>
       <fieldset>
         <legend>사용하는 도구</legend>
-        <div className="row">
+        <div className={styles.stack}>
           {PLATFORMS.map((platform) => (
             <label key={platform} className="check">
               <input
@@ -73,28 +67,6 @@ export function SelectionTools({
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend>한 번에 고르기</legend>
-        <div className={styles.stack}>
-          <button
-            type="button"
-            className="button"
-            onClick={() => onSelection(selectMatching(visible, recs, false))}
-          >
-            맞는 항목 모두
-          </button>
-          <button
-            type="button"
-            className="button"
-            onClick={() => onSelection(selectMatching(visible, recs, true))}
-          >
-            확실한 항목만
-          </button>
-          <button type="button" className="button" onClick={() => onSelection({})}>
-            모두 해제
-          </button>
-        </div>
-      </fieldset>
       {presets.length > 0 && (
         <fieldset>
           <legend>프리셋 더하기</legend>
@@ -103,7 +75,7 @@ export function SelectionTools({
               <button
                 key={preset.id}
                 type="button"
-                className="button"
+                className={styles.preset}
                 title={preset.description}
                 onClick={() => apply(preset.name, preset.items)}
               >

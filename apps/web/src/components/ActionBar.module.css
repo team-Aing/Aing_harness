@@ -1,21 +1,102 @@
-.bar {
+.panel {
   position: sticky;
-  bottom: 0;
+  top: calc(var(--header) + 24px);
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.count strong {
+  display: block;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.list {
+  display: grid;
+  gap: 16px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-top: 16px;
+  border-top: 1px solid #343945;
+}
+
+.list h3 {
+  margin-bottom: 8px;
+  color: #aeb5c5;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.list li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px 16px;
-  padding: 12px 16px;
-  background: var(--surface);
-  box-shadow: 0 -2px 12px rgb(18 52 59 / 16%);
-}
-
-.bar p {
-  margin: 0;
-}
-
-.count {
-  margin-right: auto !important;
+  gap: 10px;
+  padding: 4px 0;
   font-weight: 600;
+}
+
+.reason {
+  color: #c5cad6;
+  font-size: 14px;
+}
+
+.reason:empty {
+  display: none;
+}
+
+.panel button {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+.panel button:disabled {
+  border-color: #343945;
+  background: #343945;
+  color: #aeb5c5;
+}
+
+.panel :focus-visible {
+  outline-color: var(--sun);
+}
+
+/* On narrow screens the panel becomes a bar with the count and the button. */
+@media (max-width: 1100px) {
+  .panel {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+  }
+
+  .list {
+    display: none;
+  }
+
+  .count strong {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .reason {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .panel button {
+    grid-row: 1;
+    grid-column: 2;
+    min-height: 44px;
+    font-size: 15px;
+  }
 }

@@ -1,31 +1,26 @@
-/* The band spans the window while its content follows the page column. */
 .bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin: 0 0 32px;
-  padding: 12px 0;
-  background: var(--ink);
-  box-shadow: 0 0 0 100vmax var(--ink);
-  clip-path: inset(0 -100vmax);
-  color: var(--surface);
+  justify-content: space-between;
+  height: var(--header);
+  padding: 0 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 
-.bar a {
-  color: inherit;
-  font-weight: 600;
+.home {
   text-decoration: none;
 }
 
-.signOut {
-  border: 0;
-  padding: 4px 0;
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
+.login {
+  font-weight: 600;
 }
 
-.bar :focus-visible {
-  outline-color: var(--surface);
+@media (max-width: 640px) {
+  .bar {
+    padding: 0 16px;
+  }
 }

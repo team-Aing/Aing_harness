@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import { goTo } from "@/lib/navigate";
 import { ErrorNotice } from "./ErrorNotice";
+import { Logo } from "./Icon";
 import styles from "./Header.module.css";
 
 export function Header({ login }: { login?: string }) {
@@ -21,17 +22,19 @@ export function Header({ login }: { login?: string }) {
   }
 
   return (
-    <header>
-      <div className={styles.bar}>
-        <Link href="/">aing harness</Link>
+    <>
+      <header className={styles.bar}>
+        <Link href="/" className={styles.home}>
+          <Logo />
+        </Link>
         <div className="row">
-          {login && <span>{login}</span>}
-          <button type="button" className={styles.signOut} onClick={signOut}>
+          {login && <span className={styles.login}>{login}</span>}
+          <button type="button" className="link" onClick={signOut}>
             로그아웃
           </button>
         </div>
-      </div>
+      </header>
       {error && <ErrorNotice error={error} onRetry={signOut} />}
-    </header>
+    </>
   );
 }

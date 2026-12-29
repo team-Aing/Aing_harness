@@ -99,7 +99,7 @@ describe("workbench", () => {
     await screen.findByText("a.md");
     await click("선택으로 돌아가기");
     await click("모두 해제");
-    await click(/^pytorch-training 설명/, "checkbox");
+    await click(/^pytorch-training/, "checkbox");
     screen.getByText("선택이 바뀌어서 이전 미리보기는 쓸 수 없어요.");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
@@ -250,7 +250,7 @@ describe("workbench", () => {
   });
 
   it("keeps focus and the open diff when a conflict is resolved", async () => {
-    const { user, click } = await start({
+    const { click } = await start({
       "/api/preview": (body) => [
         200,
         preview([
@@ -264,7 +264,7 @@ describe("workbench", () => {
     });
     await click("확실한 항목만");
     await click("변경 파일 미리보기");
-    await user.click(await screen.findByText("b.md"));
+    await screen.findByText("b.md");
     screen.getByText(/차이를 보여줄 수 없는 파일/);
     await click("하네스 파일로 바꾸기", "radio");
     await vi.waitFor(() => expect(prButton().disabled).toBe(false));

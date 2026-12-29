@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import "@fontsource/ibm-plex-sans-kr/400.css";
-import "@fontsource/ibm-plex-sans-kr/600.css";
-import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource-variable/pretendard";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
 export const metadata: Metadata = {

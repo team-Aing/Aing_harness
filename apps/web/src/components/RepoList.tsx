@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { isHttpUrl } from "@/lib/navigate";
 import type { ReposResponse } from "@/lib/types";
+import { Icon } from "./Icon";
 import styles from "./RepoList.module.css";
 
 export function RepoList({ repos, install_url }: ReposResponse) {
@@ -11,7 +12,11 @@ export function RepoList({ repos, install_url }: ReposResponse) {
   const needle = query.trim().toLowerCase();
   const found = repos.filter((repo) => repo.name.toLowerCase().includes(needle));
   const owners = [...new Set(found.map((repo) => repo.owner))].sort();
-  const install = isHttpUrl(install_url) && <a href={install_url}>다른 저장소에 App 설치하기</a>;
+  const install = isHttpUrl(install_url) && (
+    <a className="button" href={install_url}>
+      다른 저장소에 App 설치하기
+    </a>
+  );
 
   if (repos.length === 0) {
     return (
@@ -24,27 +29,40 @@ export function RepoList({ repos, install_url }: ReposResponse) {
 
   return (
     <>
-      <div className="row" style={{ marginBottom: 16 }}>
-        <label className="row">
-          저장소 이름 검색
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <div className={styles.tools}>
+        <label className={styles.search}>
+          <Icon name="search" />
+          <input
+            type="search"
+            aria-label="저장소 이름 검색"
+            placeholder="저장소 이름 검색"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </label>
         {install}
       </div>
       {found.length === 0 && <p role="status">검색 결과가 없어요. 다른 이름으로 검색해 주세요.</p>}
       {owners.map((owner) => (
-        <section key={owner} aria-label={owner}>
+        <section key={owner} className={styles.owner} aria-label={owner}>
           <h2>{owner}</h2>
-          <ul className={styles.list}>
+          <ul className={styles.grid}>
             {found
               .filter((repo) => repo.owner === owner)
               .map((repo) => (
-                <li key={repo.name} className="row">
+                <li key={repo.name} className={styles.card}>
+                  <Icon name="folder" size={22} />
                   <Link href={`/r/${encodeURIComponent(owner)}/${encodeURIComponent(repo.name)}`}>
                     {repo.name}
                   </Link>
-                  {repo.private && <span className="muted">비공개</span>}
-                  {!repo.can_write && <span className="muted">읽기 전용</span>}
+                  <div className={styles.meta}>
+                    <span className={styles.branch}>
+                      <Icon name="branch" size={14} />
+                      {repo.default_branch}
+                    </span>
+                    {repo.private && <span className="chip">비공개</span>}
+                    {!repo.can_write && <span className={styles.locked}>읽기 전용</span>}
+                  </div>
                 </li>
               ))}
           </ul>

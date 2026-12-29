@@ -1,27 +1,93 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sub);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back:hover:not(:disabled) {
+  color: var(--cobalt);
+}
+
+.heading {
+  margin-top: 16px;
+  font-size: 24px;
+}
+
+.target {
+  margin: 6px 0 24px;
+  color: var(--sub);
+}
+
+.done {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.group {
+  --tone: #596173;
+  --tone-tint: #e9ecf2;
+  margin-top: 28px;
+}
+
+.group[data-status="conflict"] {
+  --tone: var(--removed);
+  --tone-tint: var(--removed-tint);
+}
+
+.group[data-status="added"] {
+  --tone: var(--added);
+  --tone-tint: var(--added-tint);
+}
+
+.group[data-status="updated"] {
+  --tone: var(--amber);
+  --tone-tint: var(--amber-tint);
+}
+
+.status {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--tone-tint);
+  color: var(--tone);
+}
+
 .file {
+  overflow: hidden;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  padding: 10px 16px;
 }
 
-.file fieldset {
-  margin-top: 8px;
+.group[data-status="conflict"] .file {
+  border-color: var(--removed);
 }
 
-.diff {
-  overflow: auto;
-  max-height: 480px;
-  margin: 8px 0;
+.file summary {
+  padding: 13px 16px;
+}
+
+.file summary:hover {
+  background: #fafbfc;
+}
+
+.file summary code {
+  font-weight: 600;
+}
+
+.counts {
+  float: right;
   font-family: var(--mono);
   font-size: 14px;
-  word-break: normal;
-  overflow-wrap: normal;
-}
-
-.diff span {
-  display: block;
-  width: max-content;
-  min-width: 100%;
+  font-weight: 600;
 }
 
 .added {
@@ -29,28 +95,96 @@
 }
 
 .removed {
+  margin-left: 8px;
   color: var(--removed);
 }
 
-.meta {
-  color: var(--muted);
+.unreadable {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
 }
 
-.same {
-  color: var(--ink);
-}
-
-.file summary span {
-  margin-left: 8px;
+.diff {
+  overflow: auto;
+  max-height: 520px;
+  margin: 0;
+  border-top: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
-.group {
-  margin-top: 24px;
+/* Both line numbers are generated, so copying a diff leaves them out. */
+.line {
+  position: relative;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 16px 0 104px;
 }
 
-.group[data-status="conflict"] {
-  border-left: 4px solid var(--removed);
-  padding-left: 16px;
+.line::before,
+.line::after {
+  position: absolute;
+  top: 0;
+  width: 40px;
+  color: #7a8295;
+  text-align: right;
+}
+
+.line::before {
+  content: attr(data-before);
+  left: 0;
+}
+
+.line::after {
+  content: attr(data-after);
+  left: 44px;
+}
+
+.line[data-kind="added"] {
+  background: var(--added-tint);
+}
+
+.line[data-kind="removed"] {
+  background: var(--removed-tint);
+}
+
+.line[data-kind="meta"] {
+  background: var(--cobalt-tint);
+  color: #4a55a8;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.choices legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #c9ced9;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  border-color: var(--cobalt);
+  background: var(--cobalt-tint);
 }
