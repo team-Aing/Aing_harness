@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -233,3 +234,172 @@ def test_missing_git_is_reported(repo, tmp_path):
     payload = {"tool_name": "Bash", "tool_input": {"command": "git commit"}, "cwd": str(repo)}
     result = run_raw(json.dumps(payload), repo, env)
     assert result.returncode == 0 and b"weight-guard" in result.stderr
+
+
+def run_powershell(command, cwd):
+    payload = {"tool_name": "PowerShell", "tool_input": {"command": command}, "cwd": str(cwd)}
+    result = run_raw(json.dumps(payload), cwd)
+    return result.returncode, result.stderr.decode("utf-8")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git commit -m x",
+        "git add .; if ($?) { git commit -m x }",
+        "if ($true) {git commit -m x}",
+        "git commit -m @'\nit's done\n'@",
+        "& git commit -m x",
+        "(Set-Location sub); Set-Location ..; git commit -m x",
+        "Push-Location sub; Pop-Location; git commit -m x",
+        "Set-Location -Path $dir; git commit -m x",
+        'git commit -m "say `"hi`""',
+    ],
+)
+def test_powershell_commands_are_checked(repo, command):
+    (repo / "sub").mkdir()
+    stage(repo, "model.pt")
+    code, err = run_powershell(command, repo)
+    assert code == 2 and "model.pt" in err
+
+
+def test_powershell_backslash_is_a_path_separator(repo):
+    write(repo, "a/b/model.pt")
+    code, err = run_powershell(r"cd a\b; git add .; git commit -m x", repo)
+    assert code == 2 and "a/b/model.pt" in err
+
+
+def test_powershell_here_string_is_data(repo):
+    stage(repo, "model.pt")
+    assert run_powershell("Write-Output @'\ngit commit\n'@", repo) == (0, "")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "(cd sub && ls) && git add . && git commit -m x",
+        "pushd sub && popd && git add model.pt && git commit -m x",
+    ],
+)
+def test_directory_is_restored_before_add(repo, command):
+    (repo / "sub").mkdir()
+    write(repo, "model.pt")
+    code, err = run(command, repo)
+    assert code == 2 and "model.pt" in err
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "(cd {outside} && ls); git commit -m x",
+        "x=$(cd {outside} && pwd); git commit -m x",
+        "cd - && git commit -m x",
+        "cd /no/such/dir && git commit -m x",
+        'cd "$REPO" && git commit -m x',
+        "cd $(git rev-parse --show-toplevel) && git commit -m x",
+        "git -C /no/such/dir commit -m x",
+        "pushd {outside}; popd; git commit -m x",
+        "cd {outside}; cd -; git commit -m x",
+        "timeout 60 git commit -m x",
+        "timeout -s KILL 5m git commit -m x",
+        "sudo git commit -m x",
+        "sudo -u me git commit -m x",
+    ],
+)
+def test_lost_directory_and_wrappers_do_not_pass_silently(repo, tmp_path, command):
+    stage(repo, "model.pt")
+    code, err = run(command.format(outside=tmp_path.as_posix()), repo)
+    assert code == 2 and "model.pt" in err
+
+
+def test_leaving_the_repository_is_followed(repo, tmp_path):
+    stage(repo, "model.pt")
+    assert run(f'cd "{tmp_path.as_posix()}" && git commit -m x', repo) == (0, "")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Git Bash maps /tmp to the user's temp folder")
+def test_git_bash_tmp_path(repo, tmp_path):
+    try:
+        relative = repo.resolve().relative_to(Path(tempfile.gettempdir()).resolve())
+    except ValueError:
+        pytest.skip("the test directory is not under the temp folder")
+    stage(repo, "model.pt")
+    code, err = run(f"cd /tmp/{relative.as_posix()} && git commit -m x", tmp_path)
+    assert code == 2 and "model.pt" in err
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git restore --staged model.pt && git commit -m x",
+        "git restore -S . && git commit -m x",
+        "git rm --cached model.pt && git commit -m x",
+        "git rm -r --cached . && git commit -m x",
+        "git reset model.pt && git commit -m x",
+        "git reset HEAD model.pt && git commit -m x",
+        "git reset -q HEAD -- model.pt && git commit -m x",
+        "git reset && git commit -m x",
+        "git add model.pt && git reset && git commit -m x",
+        "git rm --cached model.pt && git commit -am x",
+        "git commit -m x a.txt",
+        "git commit -m x -- a.txt",
+        "git add a.txt && git commit -m x a.txt",
+    ],
+)
+def test_allows_commits_that_leave_the_weight_out(repo, command):
+    stage(repo, "a.txt")
+    stage(repo, "model.pt")
+    assert run(command, repo) == (0, "")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git restore model.pt && git commit -m x",
+        "git restore --staged a.txt && git commit -m x",
+        "git rm --cached a.txt && git commit -m x",
+        "git reset --soft HEAD && git commit -m x",
+        "git reset HEAD a.txt && git commit -m x",
+        "git reset && git add . && git commit -m x",
+        "git rm --cached model.pt && git add . && git commit -m x",
+        "git commit -i -m x a.txt",
+        "git commit --include -m x a.txt",
+        "git commit -m x model.pt",
+        "git commit -m x .",
+    ],
+)
+def test_still_blocks_when_the_weight_stays(repo, command):
+    stage(repo, "a.txt")
+    stage(repo, "model.pt")
+    code, err = run(command, repo)
+    assert code == 2 and "model.pt" in err
+
+
+def test_commit_of_a_directory_skips_unchanged_weights(repo):
+    stage(repo, "a.txt")
+    assert run("git commit -m x .", repo) == (0, "")
+
+
+@pytest.mark.parametrize("command", ["git commit -m x", "git commit -m x ."])
+def test_renaming_a_committed_weight_is_allowed(repo, command):
+    git(repo, "mv", "tracked.pt", "renamed.pt")
+    assert run(command, repo) == (0, "")
+
+
+def test_copy_of_a_committed_weight_is_blocked(repo):
+    shutil.copy(repo / "tracked.pt", repo / "copy.pt")
+    git(repo, "add", "copy.pt")
+    assert run("git commit -m x", repo)[0] == 2
+
+
+def test_restore_before_the_first_commit_does_not_unstage(tmp_path):
+    git(tmp_path, "init", "-q")
+    stage(tmp_path, "model.pt")
+    assert run("git restore --staged model.pt; git commit -m x", tmp_path)[0] == 2
+    assert run("git rm --cached model.pt && git commit -m x", tmp_path) == (0, "")
+
+
+def test_message_says_to_fix_in_a_separate_command(repo):
+    write(repo, "model.pt")
+    code, err = run("echo '*.pt' >> .gitignore && git add . && git commit -m x", repo)
+    assert code == 2 and "separate command" in err

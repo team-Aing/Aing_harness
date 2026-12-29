@@ -17,4 +17,4 @@ verified_with:
   codex: null
 hook:
   event: PreToolUse
-  matcher: Bash
+  matcher: Bash|PowerShell

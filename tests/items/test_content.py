@@ -44,7 +44,7 @@ def test_item_metadata(item_id):
     assert item["verified_with"] == {"claude_code": None, "codex": None}
     assert set(item["requires"]) == {"all_stacks", "any_stacks", "tools", "signals"}
     if kind == "hook":
-        assert item["hook"] == {"event": "PreToolUse", "matcher": "Bash"}
+        assert item["hook"] == {"event": "PreToolUse", "matcher": "Bash|PowerShell"}
         assert not any(item["requires"].values())
     else:
         assert item["requires"]["all_stacks"] == ["pytorch"]
