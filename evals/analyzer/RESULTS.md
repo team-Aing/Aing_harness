@@ -6,8 +6,9 @@ Measured on 2026-12-29 with the ten pinned repositories in `labels/`. Labels wer
 | --- | --- | --- | --- | --- | --- |
 | First run | 62 | 1 | 2 | 98.4% | 96.9% |
 | After one label correction | 63 | 0 | 2 | 100% | 96.9% |
+| After the review fixes | 63 | 0 | 2 | 100% | 96.9% |
 
-The analyzer was not changed between the runs. The first run is the M1 result. The threshold is 90% precision.
+The first run is the M1 result. The analyzer was not changed between the first two runs. The review fixes made it safer on broken or hostile files and added warnings. The threshold is 90% precision.
 
 ## Label correction
 

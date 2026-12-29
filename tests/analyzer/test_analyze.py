@@ -105,3 +105,23 @@ def test_oversized_file_is_skipped_with_warning():
 def test_selected_file_without_content_warns():
     snapshot = Snapshot("0" * 40, (FileEntry("package.json", 2),), False, {})
     assert any("package.json" in w for w in analyze(snapshot).warnings)
+
+
+def test_everything_left_out_is_reported(make_snapshot):
+    files = {
+        "requirements.txt": "torch==latest\n-r deps/base.txt\n-r requirements-dev.txt",
+        "requirements-dev.txt": "fastapi",
+        "setup.py": "setup(install_requires=['torch'])",
+        "a.ipynb": '{"cells": [{"cell_type": "code", "source": "x = 1"},'
+        ' {"cell_type": "code", "source": "print 1"}]}',
+        "/x.py": "",
+    }
+    warnings = analyze(make_snapshot(files)).warnings
+    for text in ("requirements.txt: 1", "deps/base.txt", "setup.py", "a.ipynb", "/x.py"):
+        assert any(text in warning for warning in warnings), text
+    assert not any("requirements-dev.txt" in warning for warning in warnings)
+
+
+def test_warnings_never_contain_dependency_lines(make_snapshot):
+    files = {"requirements.txt": "git+https://user:secret@e.com/x"}
+    assert not any("secret" in w for w in analyze(make_snapshot(files)).warnings)

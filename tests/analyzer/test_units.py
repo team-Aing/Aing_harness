@@ -39,3 +39,15 @@ def test_ignored_directories():
 
 def test_empty_repository_still_has_a_root_unit():
     assert assign_files([]) == {".": ()}
+
+
+def test_undeclared_python_directory_owns_all_its_files():
+    units = assign_files(["package.json", "ml/data.yaml", "ml/ruff.toml", "ml/src/train.py"])
+    assert units == {
+        ".": ("package.json",),
+        "ml": ("ml/data.yaml", "ml/ruff.toml", "ml/src/train.py"),
+    }
+
+
+def test_paths_outside_the_repository_are_dropped():
+    assert assign_files(["/x.py", "", ".", "../b.py", "a.md"]) == {".": ("a.md",)}

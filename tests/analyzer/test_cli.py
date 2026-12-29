@@ -87,3 +87,12 @@ def test_not_a_repository_and_no_commits(tmp_path, capsys):
 
 def test_ref_cannot_be_an_option(git_repo):
     assert main([str(git_repo({"a": ""})), "--ref=--help"]) == 2
+
+
+def test_git_environment_does_not_redirect_to_another_repository(git_repo, monkeypatch):
+    repo = git_repo({"package.json": "{}"})
+    other = repo / "other"
+    other.mkdir()
+    git(other, "init")
+    monkeypatch.setenv("GIT_DIR", str(other / ".git"))
+    assert [file.path for file in load_snapshot(repo).files] == ["package.json"]

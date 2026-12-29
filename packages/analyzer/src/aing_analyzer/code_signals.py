@@ -18,15 +18,16 @@ class SourceParseError(ValueError):
 class CodeFacts:
     imports: frozenset[str]
     has_training: bool
+    skipped_cells: int = 0
 
 
 def read_code(path: str, text: str) -> CodeFacts:
     try:
-        tree = _parse_notebook(text) if path.endswith(".ipynb") else _parse(text)
+        tree, skipped = _parse_notebook(text) if path.endswith(".ipynb") else (_parse(text), 0)
         nodes = list(ast.walk(tree))
         imported = list(_import_origins(nodes))
         imports = frozenset(origin.split(".")[0] for _, origin in imported)
-        return CodeFacts(imports, _has_training(nodes, dict(imported), imports))
+        return CodeFacts(imports, _has_training(nodes, dict(imported), imports), skipped)
     except (SyntaxError, ValueError, TypeError, AttributeError) as error:
         raise SourceParseError(f"{path}: {type(error).__name__}") from error
     except (RecursionError, MemoryError) as error:
@@ -39,24 +40,36 @@ def _parse(text: str) -> ast.Module:
         return ast.parse(text)
 
 
-def _parse_notebook(text: str) -> ast.Module:
-    """Merge every readable code cell, because cells share one namespace."""
+def _parse_notebook(text: str) -> tuple[ast.Module, int]:
+    """Merge every readable code cell, because cells share one namespace.
+
+    Also return the number of cells that could not be parsed.
+    """
     body: list[ast.stmt] = []
-    failure: SyntaxError | None = None
+    failures: list[SyntaxError] = []
+    parsed = 0
     for cell in json.loads(text).get("cells", []):
         if cell.get("cell_type") != "code":
             continue
         code = "".join(cell.get("source", ""))
         if code.startswith("%%") and not code.startswith(_PYTHON_CELL_MAGICS):
             continue
-        lines = [line for line in code.splitlines() if not line.lstrip().startswith(("%", "!"))]
+        lines = []
+        for line in code.splitlines():
+            statement = line.lstrip()
+            if statement.startswith(("%", "!")):
+                # `pass` keeps a block valid when the magic was its only statement.
+                line = line[: -len(statement)] + "pass"
+            lines.append(line)
         try:
             body += _parse("\n".join(lines)).body
         except SyntaxError as error:
-            failure = error
-    if failure and not body:
-        raise failure
-    return ast.Module(body=body, type_ignores=[])
+            failures.append(error)
+        else:
+            parsed += bool(code.strip())
+    if failures and not parsed:
+        raise failures[-1]
+    return ast.Module(body=body, type_ignores=[]), len(failures)
 
 
 def _import_origins(nodes: list[ast.AST]) -> Iterator[tuple[str, str]]:

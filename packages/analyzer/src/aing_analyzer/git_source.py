@@ -8,6 +8,17 @@ from .analyze import select_files
 from .models import FileEntry, Snapshot
 
 _REGULAR_FILE_MODES = (b"100644", b"100755")
+# These override `-C`, and Git hooks set them.
+_REPOSITORY_VARIABLES = frozenset(
+    {
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_COMMON_DIR",
+    }
+)
 
 
 class GitSourceError(RuntimeError):
@@ -58,7 +69,8 @@ def _read_blobs(repo: Path, blobs: list[bytes]) -> list[str | None]:
 
 def _git(repo: Path, *args: str, stdin: bytes = b"") -> bytes:
     # A partial clone must not fetch missing objects from the network.
-    env = os.environ | {"GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
+    env = {name: value for name, value in os.environ.items() if name not in _REPOSITORY_VARIABLES}
+    env |= {"GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
     try:
         result = subprocess.run(
             ["git", "-C", str(repo), *args], input=stdin, capture_output=True, env=env

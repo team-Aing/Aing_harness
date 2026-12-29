@@ -1,4 +1,7 @@
+import time
+
 import pytest
+from aing_analyzer.dependencies import DependencyParseError
 from aing_analyzer.rules import SIGNALS, STACKS, TOOLS, findings_for_file, findings_for_package
 
 
@@ -44,3 +47,35 @@ def test_package_findings(name, expected):
 
 def test_vocabulary_has_no_overlap():
     assert len(STACKS | TOOLS | SIGNALS) == len(STACKS) + len(TOOLS) + len(SIGNALS) == 29
+
+
+@pytest.mark.parametrize("tag", ["!!bool maybe", "!!int ''", "!!timestamp x"])
+def test_invalid_yaml_tags_raise_a_parse_error(tag):
+    with pytest.raises(DependencyParseError):
+        findings_for_file("data.yaml", f"a: {tag}")
+
+
+@pytest.mark.parametrize(
+    "name, text",
+    [
+        ("build.gradle", "\n" * 1_000_000),
+        ("build.gradle", "/* " * 300_000),
+        ("build.gradle", "// " * 300_000),
+        ("build.gradle", "\"' " * 300_000),
+        ("pom.xml", "<!-- " * 200_000),
+    ],
+)
+def test_large_build_files_are_read_quickly(name, text):
+    start = time.perf_counter()
+    findings_for_file(name, text)
+    assert time.perf_counter() - start < 2
+
+
+def test_globs_and_urls_in_strings_are_not_comments():
+    text = "include '**/*.java'\nurl 'https://e.com'; id 'org.springframework.boot'\nx '**/gen'"
+    assert "spring" in findings_for_file("build.gradle", text)
+
+
+def test_huge_toml_number_raises_a_parse_error():
+    with pytest.raises(DependencyParseError):
+        findings_for_file("pyproject.toml", "x = " + "1" * 5000)

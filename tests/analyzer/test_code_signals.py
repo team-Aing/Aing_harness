@@ -69,3 +69,14 @@ def test_unreadable_source_raises(path, text):
 def test_fallback_imports_are_all_kept():
     code = "try:\n    import tomllib as t\nexcept ImportError:\n    import tomli as t"
     assert read_code("a.py", code).imports == {"tomllib", "tomli"}
+
+
+def test_notebook_magic_inside_a_block_keeps_the_cell():
+    cell = "import torch\nif fresh:\n    !pip install x\nloss.backward()"
+    facts = read_code("a.ipynb", notebook(cell))
+    assert facts.has_training
+    assert facts.skipped_cells == 0
+
+
+def test_skipped_notebook_cells_are_counted():
+    assert read_code("a.ipynb", notebook("import torch", "print 'x'")).skipped_cells == 1

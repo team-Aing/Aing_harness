@@ -15,7 +15,7 @@ from .rules import (
     findings_for_file,
     findings_for_package,
 )
-from .units import SOURCE_SUFFIXES, assign_files, is_marker
+from .units import SOURCE_SUFFIXES, assign_files, is_marker, is_repository_path
 
 MAX_SOURCE_FILES_PER_UNIT = 40
 MAX_YAML_FILES_PER_UNIT = 40
@@ -51,7 +51,11 @@ def analyze(snapshot: Snapshot) -> Analysis:
 def _select(files: Sequence[FileEntry]) -> tuple[tuple[str, ...], list[str]]:
     sizes = {file.path: file.size for file in files}
     selected: list[str] = []
-    warnings: list[str] = []
+    warnings = [
+        f"{path!r}: skipped because the path is invalid"
+        for path in sizes
+        if not is_repository_path(path)
+    ]
 
     def readable(paths: Iterable[str]) -> list[str]:
         kept = []
@@ -93,11 +97,21 @@ def _analyze_unit(
                 weak |= {(finding, path) for finding in _import_findings(facts.imports)}
                 if facts.has_training:
                     strong.add(("training_code", path))
+                if facts.skipped_cells:
+                    warnings.append(f"{path}: {facts.skipped_cells} code cells could not be read")
             else:
                 strong |= {(finding, path) for finding in findings_for_file(path, text)}
-                for package in parse_dependencies(path, text):
+                dependencies = parse_dependencies(path, text)
+                for package in dependencies.names:
                     declared.setdefault(package, path)
                     strong |= {(finding, path) for finding in findings_for_package(package)}
+                if dependencies.unread:
+                    warnings.append(
+                        f"{path}: {dependencies.unread} dependency entries were not read"
+                    )
+                for include in dependencies.includes:
+                    if include not in contents:
+                        warnings.append(f"{path}: included file {include} was not read")
         except (DependencyParseError, SourceParseError) as error:
             warnings.append(f"Could not read {error}")
 

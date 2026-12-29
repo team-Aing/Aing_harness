@@ -5,9 +5,7 @@ import tomllib
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
-import yaml
-
-from .dependencies import DependencyParseError
+from .dependencies import DependencyParseError, load_yaml
 from .units import is_python_marker
 
 STACKS = frozenset(
@@ -96,7 +94,12 @@ _BUILD_PATTERNS = {
     "ktlint": r"ktlint",
     "spotless": r"spotless",
 }
-_GRADLE_JAVA = r"""(?m)['"]java(?:-library)?['"]|^\s*`?java(?:-library)?`?\s*$"""
+_GRADLE_JAVA = r"""(?m)['"]java(?:-library)?['"]|^[ \t]*`?java(?:-library)?`?[ \t\r]*$"""
+# Strings are matched so that comment markers inside them are skipped. The closing quote is
+# optional so that an unclosed string is not rescanned from every later quote.
+_GRADLE_TOKEN = re.compile(r"""'(?:\\.|[^'\\\n])*'?|"(?:\\.|[^"\\\n])*"?|/\*|//""")
+_XML_TOKEN = re.compile("<!--")
+_COMMENT_END = {"<!--": "-->", "/*": "*/", "//": "\n"}
 
 
 def findings_for_package(name: str) -> frozenset[str]:
@@ -115,13 +118,15 @@ def findings_for_file(path: str, text: str | None) -> frozenset[str]:
     if text is None:
         return frozenset(found)
 
-    try:
-        if name == "pyproject.toml" and "ruff" in tomllib.loads(text).get("tool", {}):
+    if name == "pyproject.toml":
+        try:
+            tool = tomllib.loads(text).get("tool")
+        except (ValueError, RecursionError) as error:
+            raise DependencyParseError(f"{path}: {type(error).__name__}") from error
+        if isinstance(tool, dict) and "ruff" in tool:
             found.add("ruff")
-        if name.endswith((".yaml", ".yml")) and _is_dataset(yaml.safe_load(text)):
-            found.add("dataset_config")
-    except (ValueError, TypeError, RecursionError, yaml.YAMLError) as error:
-        raise DependencyParseError(f"{path}: {type(error).__name__}") from error
+    if name.endswith((".yaml", ".yml")) and _is_dataset(load_yaml(path, text)):
+        found.add("dataset_config")
     if name == "pom.xml" or name.startswith("build.gradle"):
         found |= _build_findings(name, text)
     return frozenset(found)
@@ -131,8 +136,28 @@ def _is_dataset(data: object) -> bool:
     return isinstance(data, dict) and {"train", "val", "names"} <= data.keys()
 
 
+def _strip_comments(text: str, token: re.Pattern[str]) -> str:
+    """Drop comments in one pass. An unclosed comment drops the rest of the text."""
+    parts = []
+    kept = position = 0
+    while match := token.search(text, position):
+        closer = _COMMENT_END.get(match[0])
+        if closer is None:
+            position = match.end()
+            continue
+        parts.append(text[kept : match.start()])
+        end = text.find(closer, match.end())
+        if end == -1:
+            kept = len(text)
+            break
+        # The newline that ends a line comment stays in the code.
+        kept = position = end if closer == "\n" else end + len(closer)
+    parts.append(text[kept:])
+    return " ".join(parts)
+
+
 def _build_findings(name: str, text: str) -> set[str]:
-    code = re.sub(r"(?s)<!--.*?-->|/\*.*?\*/|(?<!:)//[^\n]*", "", text)
+    code = _strip_comments(text, _XML_TOKEN if name == "pom.xml" else _GRADLE_TOKEN)
     found = {finding for finding, pattern in _BUILD_PATTERNS.items() if re.search(pattern, code)}
     is_java = "kotlin" not in found if name == "pom.xml" else re.search(_GRADLE_JAVA, code)
     if is_java:

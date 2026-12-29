@@ -1,6 +1,6 @@
 # M1 Analyzer CLI Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Status:** Approved on 2026-12-29. Execution: superpowers:executing-plans.
 
@@ -30,6 +30,11 @@
 3. Python 2 syntax or a corrupt notebook: skip that file with a warning. (Task 3, Task 4)
 4. Non-ASCII file names, symlinks, and submodules in a clone: names stay intact, links are not followed. (Task 5)
 5. An empty repository or a path that is not a Git repository: a short error and exit code 2, no traceback. (Task 5)
+
+## Changes after review
+
+- `parse_dependencies` returns `Dependencies(names, unread, includes)`, and `CodeFacts` has `skipped_cells`. Spec section 6.3 requires warnings for everything left out.
+- `units.py` also exports `is_repository_path`. Invalid paths are skipped with a warning.
 
 ## Vocabulary
 
@@ -109,8 +114,8 @@ def is_ignored(path: str) -> bool: ...
 def assign_files(paths: Iterable[str]) -> dict[str, tuple[str, ...]]: ...  # unit path -> its files
 ```
 
-- [ ] **Step 1: Create the workspace.** The root project is non-packaged (`[tool.uv] package = false`), requires Python `>=3.12`, depends on `aing-analyzer` through `[tool.uv.sources]` with `workspace = true`, has a `dev` group with `pytest` and `ruff`, and sets the pytest `pythonpath` to `["evals/analyzer"]` so that Task 6 can import `measure`. The analyzer uses a `src` layout and depends on `pyyaml` and `packaging`. Run `uv sync`. Expected: exit code 0 and a `uv.lock`.
-- [ ] **Step 2: Write the failing tests.** `conftest.py` provides a `make_snapshot(files: dict[str, str], truncated=False)` fixture that returns a `Snapshot` with commit `"0" * 40`.
+- [x] **Step 1: Create the workspace.** The root project is non-packaged (`[tool.uv] package = false`), requires Python `>=3.12`, depends on `aing-analyzer` through `[tool.uv.sources]` with `workspace = true`, has a `dev` group with `pytest` and `ruff`, and sets the pytest `pythonpath` to `["evals/analyzer"]` so that Task 6 can import `measure`. The analyzer uses a `src` layout and depends on `pyyaml` and `packaging`. Run `uv sync`. Expected: exit code 0 and a `uv.lock`.
+- [x] **Step 2: Write the failing tests.** `conftest.py` provides a `make_snapshot(files: dict[str, str], truncated=False)` fixture that returns a `Snapshot` with commit `"0" * 40`.
 
 ```python
 def test_each_dependency_file_makes_a_unit():
@@ -139,10 +144,10 @@ def test_empty_repository_still_has_a_root_unit():
     assert assign_files([]) == {".": ()}
 ```
 
-- [ ] **Step 3: Run** `uv run pytest tests/analyzer/test_units.py -v`. Expected: FAIL on import.
-- [ ] **Step 4: Implement** `models.py` and `units.py`. Ignored directory names, matched as whole path parts: `node_modules`, `.venv`, `venv`, `site-packages`, `__pycache__`, `dist`, `build`, `target`, `.next`, `vendor`, `third_party`. Unit marker files: `pyproject.toml`, `requirements*.txt`, `setup.py`, `environment.yml`, `environment.yaml`, `package.json`, `Cargo.toml`, `build.gradle`, `build.gradle.kts`, `pom.xml`. The first five are the Python markers. A `.py` or `.ipynb` file whose nearest unit is the root moves to a unit named after its first directory when the root has no Python marker.
-- [ ] **Step 5: Run** the same tests, then `uv run ruff check .`. Expected: PASS and no lint errors.
-- [ ] **Step 6: Commit** `feat(analyzer): add workspace and unit discovery`.
+- [x] **Step 3: Run** `uv run pytest tests/analyzer/test_units.py -v`. Expected: FAIL on import.
+- [x] **Step 4: Implement** `models.py` and `units.py`. Ignored directory names, matched as whole path parts: `node_modules`, `.venv`, `venv`, `site-packages`, `__pycache__`, `dist`, `build`, `target`, `.next`, `vendor`, `third_party`. Unit marker files: `pyproject.toml`, `requirements*.txt`, `setup.py`, `environment.yml`, `environment.yaml`, `package.json`, `Cargo.toml`, `build.gradle`, `build.gradle.kts`, `pom.xml`. The first five are the Python markers. A `.py` or `.ipynb` file whose nearest unit is the root moves to a unit named after its first directory when the root has no Python marker.
+- [x] **Step 5: Run** the same tests, then `uv run ruff check .`. Expected: PASS and no lint errors.
+- [x] **Step 6: Commit** `feat(analyzer): add workspace and unit discovery`.
 
 ### Task 2: Dependency parsing and rules
 
@@ -158,7 +163,7 @@ def findings_for_file(path: str, text: str | None) -> frozenset[str]: ...  # con
 STACKS: frozenset[str]; TOOLS: frozenset[str]; SIGNALS: frozenset[str]
 ```
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 ```python
 @pytest.mark.parametrize("path, text, expected", [
@@ -189,8 +194,8 @@ def test_file_findings():
     assert "dataset_config" not in findings_for_file("config.yaml", "train: a")
 ```
 
-- [ ] **Step 2: Run** `uv run pytest tests/analyzer/test_dependencies.py tests/analyzer/test_rules.py -v`. Expected: FAIL on import.
-- [ ] **Step 3: Implement.** Normalize Python names by PEP 503. Skip a requirement line that `packaging` cannot parse. `setup.py` returns an empty set because reading it properly would mean executing it. Read `pom.xml` and Gradle files as text, without an XML parser, after removing comments. Package table:
+- [x] **Step 2: Run** `uv run pytest tests/analyzer/test_dependencies.py tests/analyzer/test_rules.py -v`. Expected: FAIL on import.
+- [x] **Step 3: Implement.** Normalize Python names by PEP 503. Skip a requirement line that `packaging` cannot parse. `setup.py` returns an empty set because reading it properly would mean executing it. Read `pom.xml` and Gradle files as text, without an XML parser, after removing comments. Package table:
 
 | Finding | Packages |
 | --- | --- |
@@ -204,8 +209,8 @@ def test_file_findings():
 | `nextjs` / `nestjs` | `next` / `@nestjs/core` |
 
 A `ruff` dependency without configuration is not a finding, because spec section 6.2 names configuration as the evidence. Other file evidence: `tsconfig.json`, `eslint.config.*`, `.eslintrc*`, `.oxlintrc.json`, `.prettierrc*`, `prettier.config.*`, `jest.config.*`, and `.ipynb` (`notebooks`). In Gradle and Maven files, match the Spring group `org.springframework`, the Kotlin plugins, and the `ktlint` and `spotless` plugin names. Gradle reports `java` for a `java` or `java-library` plugin. Maven reports `java` unless the Kotlin plugin is present.
-- [ ] **Step 4: Run** the same tests. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(analyzer): map dependencies and config files to findings`.
+- [x] **Step 4: Run** the same tests. Expected: PASS.
+- [x] **Step 5: Commit** `feat(analyzer): map dependencies and config files to findings`.
 
 ### Task 3: Python code signals
 
@@ -222,7 +227,7 @@ class CodeFacts:
 def read_code(path: str, text: str) -> CodeFacts: ...  # .py and .ipynb
 ```
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 ```python
 @pytest.mark.parametrize("code, expected", [
@@ -253,10 +258,10 @@ def test_unreadable_source_raises(path, text):
         read_code(path, text)
 ```
 
-- [ ] **Step 2: Run** `uv run pytest tests/analyzer/test_code_signals.py -v`. Expected: FAIL on import.
-- [ ] **Step 3: Implement** with `ast.parse`. Training means one of: `.backward()` in a file that imports `torch`; `.step()` on a name containing `optim` in such a file; `.train()` or `.fit()` on an object built from a class whose name ends in `Trainer` and that comes from `transformers`, `trl`, `lightning`, or `pytorch_lightning`; `.train()` on an object built from `ultralytics.YOLO`. Convert `SyntaxError`, `ValueError`, `RecursionError`, and `MemoryError` to `SourceParseError`. Parse each notebook cell separately, and raise only when every non-empty code cell fails.
-- [ ] **Step 4: Run** the same tests. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(analyzer): detect training code without executing it`.
+- [x] **Step 2: Run** `uv run pytest tests/analyzer/test_code_signals.py -v`. Expected: FAIL on import.
+- [x] **Step 3: Implement** with `ast.parse`. Training means one of: `.backward()` in a file that imports `torch`; `.step()` on a name containing `optim` in such a file; `.train()` or `.fit()` on an object built from a class whose name ends in `Trainer` and that comes from `transformers`, `trl`, `lightning`, or `pytorch_lightning`; `.train()` on an object built from `ultralytics.YOLO`. Convert `SyntaxError`, `ValueError`, `RecursionError`, and `MemoryError` to `SourceParseError`. Parse each notebook cell separately, and raise only when every non-empty code cell fails.
+- [x] **Step 4: Run** the same tests. Expected: PASS.
+- [x] **Step 5: Commit** `feat(analyzer): detect training code without executing it`.
 
 ### Task 4: Select files and assemble the analysis
 
@@ -269,7 +274,7 @@ def select_files(files: Sequence[FileEntry]) -> tuple[str, ...]: ...
 def analyze(snapshot: Snapshot) -> Analysis: ...
 ```
 
-- [ ] **Step 1: Write the failing tests.** Write the six fixtures from spec section 14 inline with `make_snapshot`. `unit(result, path)` is a local helper that returns one unit.
+- [x] **Step 1: Write the failing tests.** Write the six fixtures from spec section 14 inline with `make_snapshot`. `unit(result, path)` is a local helper that returns one unit.
 
 ```python
 def test_monorepo_separates_web_and_training(make_snapshot):
@@ -328,10 +333,10 @@ def test_oversized_file_is_skipped_with_warning():
     assert any("package.json" in w for w in analyze(snapshot).warnings)
 ```
 
-- [ ] **Step 2: Run** `uv run pytest tests/analyzer/test_analyze.py -v`. Expected: FAIL on import.
-- [ ] **Step 3: Implement.** `select_files` returns dependency files, configuration files that need reading, YAML files whose name contains `data` or that sit in `configs/`, `config/`, or `data/`, and up to 40 source files per unit. Order source files by: name contains `train`, `finetune`, or `fit`; then path depth; then path. Leave out source files under `tests/` or `test/`. `analyze` calls the same selection to produce its warnings, and warns about a selected file missing from `contents`. `model_serving` needs a web framework (`fastapi`, `flask`, `litestar`) and an inference library (`torch`, `onnxruntime`, `transformers`, `ultralytics`, `vllm`) declared in the same unit. Imports use the package table, with aliases `faiss` to `faiss-cpu`, `sentence_transformers` to `sentence-transformers`, and `qdrant_client` to `qdrant-client`.
-- [ ] **Step 4: Run** `uv run pytest -v`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(analyzer): assemble per-directory analysis`.
+- [x] **Step 2: Run** `uv run pytest tests/analyzer/test_analyze.py -v`. Expected: FAIL on import.
+- [x] **Step 3: Implement.** `select_files` returns dependency files, configuration files that need reading, YAML files whose name contains `data` or that sit in `configs/`, `config/`, or `data/`, and up to 40 source files per unit. Order source files by: name contains `train`, `finetune`, or `fit`; then path depth; then path. Leave out source files under `tests/` or `test/`. `analyze` calls the same selection to produce its warnings, and warns about a selected file missing from `contents`. `model_serving` needs a web framework (`fastapi`, `flask`, `litestar`) and an inference library (`torch`, `onnxruntime`, `transformers`, `ultralytics`, `vllm`) declared in the same unit. Imports use the package table, with aliases `faiss` to `faiss-cpu`, `sentence_transformers` to `sentence-transformers`, and `qdrant_client` to `qdrant-client`.
+- [x] **Step 4: Run** `uv run pytest -v`. Expected: PASS.
+- [x] **Step 5: Commit** `feat(analyzer): assemble per-directory analysis`.
 
 ### Task 5: Local Git source and CLI
 
@@ -345,7 +350,7 @@ def load_snapshot(repo: Path, ref: str = "HEAD") -> Snapshot: ...
 def main(argv: Sequence[str] | None = None) -> int: ...  # aing-analyze REPO [--ref REF]
 ```
 
-- [ ] **Step 1: Write the failing tests.** In the test file, `git(repo, *args) -> str` runs Git and returns stripped stdout. The `git_repo(files: dict[str, str]) -> Path` fixture commits the files in `tmp_path` with a local test identity.
+- [x] **Step 1: Write the failing tests.** In the test file, `git(repo, *args) -> str` runs Git and returns stripped stdout. The `git_repo(files: dict[str, str]) -> Path` fixture commits the files in `tmp_path` with a local test identity.
 
 ```python
 def test_cli_prints_spec_json(git_repo, capsys):
@@ -380,10 +385,10 @@ def test_ref_cannot_be_an_option(git_repo):
     assert main([str(git_repo({"a": ""})), "--ref=--help"]) == 2
 ```
 
-- [ ] **Step 2: Run** `uv run pytest tests/analyzer/test_cli.py -v`. Expected: FAIL on import.
-- [ ] **Step 3: Implement** with `subprocess.run` and argument lists, never a shell. Resolve the ref with `git rev-parse --verify --end-of-options <ref>^{commit}`, list with `git ls-tree -r -z --long`, and read with `git cat-file --batch`. Set `GIT_NO_LAZY_FETCH=1` and `GIT_TERMINAL_PROMPT=0` so a partial clone cannot trigger network access. Keep only modes `100644` and `100755`. Leave a file that is not UTF-8 out of `contents`. Write UTF-8 to stdout on Windows.
-- [ ] **Step 4: Run** `uv run pytest -v` and `uv run ruff check .`. Then run `uv run aing-analyze .` in this repository. Expected: PASS, and JSON whose root unit contains `python` and `ruff`.
-- [ ] **Step 5: Commit** `feat(analyzer): add local Git CLI`.
+- [x] **Step 2: Run** `uv run pytest tests/analyzer/test_cli.py -v`. Expected: FAIL on import.
+- [x] **Step 3: Implement** with `subprocess.run` and argument lists, never a shell. Resolve the ref with `git rev-parse --verify --end-of-options <ref>^{commit}`, list with `git ls-tree -r -z --long`, and read with `git cat-file --batch`. Set `GIT_NO_LAZY_FETCH=1` and `GIT_TERMINAL_PROMPT=0` so a partial clone cannot trigger network access. Keep only modes `100644` and `100755`. Leave a file that is not UTF-8 out of `contents`. Write UTF-8 to stdout on Windows.
+- [x] **Step 4: Run** `uv run pytest -v` and `uv run ruff check .`. Then run `uv run aing-analyze .` in this repository. Expected: PASS, and JSON whose root unit contains `python` and `ruff`.
+- [x] **Step 5: Commit** `feat(analyzer): add local Git CLI`.
 
 ### Task 6: Measure accuracy
 
@@ -404,7 +409,7 @@ def test_ref_cannot_be_an_option(git_repo):
 | `nestjs/typescript-starter` | `3096ee7ccefed9afab2835f903ea9ad0956d62c5` | NestJS |
 | `BurntSushi/ripgrep` | `496a9db8afade4e21334133af92fabff15f7cf4e` | Rust workspace |
 
-- [ ] **Step 1: Write the failing test.**
+- [x] **Step 1: Write the failing test.**
 
 ```python
 def test_score():
@@ -415,13 +420,13 @@ def test_score_without_predictions():
     assert score({("r", ".", "python")}, set()).precision is None
 ```
 
-- [ ] **Step 2: Run** `uv run pytest tests/analyzer/test_measure.py -v`. Expected: FAIL on import.
-- [ ] **Step 3: Implement** `measure.py`. It takes `--repos-dir`, reads clones that already exist, checks each pinned commit, and prints pooled precision and recall plus every false positive and false negative. It never clones.
-- [ ] **Step 4: Clone** the ten repositories into `.eval-cache/`, with Git LFS downloads disabled. Do not install or run anything from them.
-- [ ] **Step 5: Label by reading files**, before running the analyzer on any of them. Commit the labels as `test(analyzer): add hand labels`. The owner checks the labels of their own four repositories.
-- [ ] **Step 6: Run** `uv run python evals/analyzer/measure.py --repos-dir .eval-cache`. Record the first result in `RESULTS.md`, unedited. Expected: precision of at least 0.90, with recall reported.
-- [ ] **Step 7: If precision is below 0.90,** keep the first result, fix rules only for general reasons, and report the second result as "after tuning". Correct a label only when the repository proves it wrong, and list the correction. Never add a rule for one repository.
-- [ ] **Step 8: Commit** `docs(analyzer): report M1 accuracy`.
+- [x] **Step 2: Run** `uv run pytest tests/analyzer/test_measure.py -v`. Expected: FAIL on import.
+- [x] **Step 3: Implement** `measure.py`. It takes `--repos-dir`, reads clones that already exist, checks each pinned commit, and prints pooled precision and recall plus every false positive and false negative. It never clones.
+- [x] **Step 4: Clone** the ten repositories into `.eval-cache/`, with Git LFS downloads disabled. Do not install or run anything from them.
+- [x] **Step 5: Label by reading files**, before running the analyzer on any of them. Commit the labels as `test(analyzer): add hand labels`. The owner checks the labels of their own four repositories.
+- [x] **Step 6: Run** `uv run python evals/analyzer/measure.py --repos-dir .eval-cache`. Record the first result in `RESULTS.md`, unedited. Expected: precision of at least 0.90, with recall reported.
+- [x] **Step 7: If precision is below 0.90,** keep the first result, fix rules only for general reasons, and report the second result as "after tuning". Correct a label only when the repository proves it wrong, and list the correction. Never add a rule for one repository.
+- [x] **Step 8: Commit** `docs(analyzer): report M1 accuracy`.
 
 ## Done when
 
