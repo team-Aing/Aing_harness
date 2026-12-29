@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+dist/
+build/
+
+# Node
+node_modules/
+.next/
+
+# Models
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# Claude Code
+.claude/settings.local.json
+.worktrees/
+
+# OS
+.DS_Store
+Thumbs.db
