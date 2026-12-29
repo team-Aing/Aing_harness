@@ -116,8 +116,8 @@ def _check_selection(
             raise PlanError("unknown_item", "The selection has an unknown item.")
         if (item.scope == "unit") != bool(selected.units):
             raise PlanError("invalid_unit", f"{item.id}: units do not match the item's scope.")
-        if not all(_is_unit(unit) for unit in selected.units):
-            raise PlanError("invalid_unit", f"{item.id}: a directory name is not supported.")
+        if bad := [unit for unit in selected.units if not _is_unit(unit)]:
+            raise PlanError("invalid_unit", f"Unsupported directory name: {bad[0]!r}")
         if not supported_platforms(item, platforms):
             raise PlanError("unsupported_platform", f"{item.id} has no version for the platform.")
         chosen.setdefault(item.id, set()).update(selected.units)
@@ -144,6 +144,13 @@ def _check_path(base: BaseTree, path: str) -> None:
     )
     if blocked:
         raise PlanError("blocked_path", f"Cannot write {path}: something else is in the way.")
+    # Both spellings would be the same file on Windows and macOS.
+    spellings = {
+        "/".join(parts[:end]).lower(): "/".join(parts[:end]) for end in range(1, len(parts) + 1)
+    }
+    for other in [*base.files, *base.other_paths]:
+        if spellings.get(other.lower(), other) != other:
+            raise PlanError("blocked_path", f"Cannot write {path}: {other} differs only in case.")
 
 
 def _existing_manifest(base: BaseTree, read: ReadFile) -> Manifest:

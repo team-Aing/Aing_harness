@@ -51,7 +51,7 @@ def _unique_keys(pairs: list[tuple[str, object]]) -> dict:
 
 
 def _register(data: dict, hook: HookEntry) -> bool:
-    """Add or update one hook. Return whether anything changed."""
+    """Add one hook unless its script is already registered. Return whether it was added."""
     events = data.setdefault("hooks", {})
     if not isinstance(events, dict):
         raise _invalid('"hooks" in the settings file must be an object.')
@@ -59,18 +59,10 @@ def _register(data: dict, hook: HookEntry) -> bool:
     if not isinstance(groups, list) or not all(_is_group(group) for group in groups):
         raise _invalid("A hook event in the settings file has an unexpected shape.")
 
-    ours = [
-        (group["hooks"], index)
-        for group in groups
-        for index, handler in enumerate(group["hooks"])
-        if _runs(handler, hook.script)
-    ]
-    if any(handlers[index] == hook.handler for handlers, index in ours):
+    # The user may have added a timeout or another command to our handler, so it is never rewritten.
+    if any(_runs(handler, hook.script) for group in groups for handler in group["hooks"]):
         return False
-    for handlers, index in ours:
-        handlers[index] = hook.handler
-    if not ours:
-        groups.append({"matcher": hook.matcher, "hooks": [hook.handler]})
+    groups.append({"matcher": hook.matcher, "hooks": [hook.handler]})
     return True
 
 

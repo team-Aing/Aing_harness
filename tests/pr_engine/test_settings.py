@@ -50,16 +50,15 @@ def test_byte_order_mark():
     [
         f'node "$CLAUDE_PROJECT_DIR"/{SCRIPT}',
         "node '.claude\\hooks\\harness\\guard.mjs'",
-        f'node "{SCRIPT}" --old',
+        f"node {SCRIPT} && node my-audit.mjs",
     ],
 )
-def test_replaces_only_our_handler(command):
+def test_an_existing_registration_stays_as_the_user_wrote_it(command):
     mine = {"type": "command", "command": "mine"}
-    group = {"matcher": "Bash", "hooks": [mine, {"type": "command", "command": command}]}
+    ours = {"type": "command", "command": command, "timeout": 30}
+    existing = json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [mine, ours]}]}})
 
-    data = json.loads(merge_hooks(json.dumps({"hooks": {"PreToolUse": [group]}}), [GUARD]))
-
-    assert data["hooks"]["PreToolUse"] == [{"matcher": "Bash", "hooks": [mine, HANDLER]}]
+    assert merge_hooks(existing, [GUARD]) == existing
 
 
 def test_a_longer_script_name_is_not_ours():

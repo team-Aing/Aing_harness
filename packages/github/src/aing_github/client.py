@@ -29,11 +29,15 @@ class GitHub:
         return User(data["id"], data["login"], data["avatar_url"])
 
     def repos(self) -> list[Repo]:
-        return [
-            repo
-            for installation in self._installations()
-            for repo in self._installation_repos(installation["id"])
-        ]
+        repos = []
+        for installation in self._installations():
+            try:
+                repos += self._installation_repos(installation["id"])
+            except GitHubError as error:
+                # A suspended installation or one behind SSO must not hide the others.
+                if error.status != 403:
+                    raise
+        return repos
 
     def repo(self, owner: str, name: str) -> Repo:
         for installation in self._installations():

@@ -98,6 +98,22 @@ def test_blocked_path(catalog, repo, select, kind, path):
     assert error.value.code == "blocked_path"
 
 
+@pytest.mark.parametrize("path", [".claude/Agents/HELPER.md", ".Claude", ".Harness.json"])
+def test_a_name_that_differs_only_in_case_is_blocked(catalog, repo, select, path):
+    repo.add(path, "x")
+
+    with pytest.raises(PlanError) as error:
+        _plan(catalog, repo, select("helper"))
+
+    assert error.value.code == "blocked_path"
+    assert path in str(error.value)
+
+
+def test_an_unsupported_directory_is_named(catalog, repo, select):
+    with pytest.raises(PlanError, match="'R&D'"):
+        _plan(catalog, repo, select(("review", "R&D")))
+
+
 def test_existing_file_is_a_conflict(catalog, repo, select):
     repo.add(AGENT, "mine\n")
 

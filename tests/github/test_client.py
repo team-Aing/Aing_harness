@@ -72,6 +72,25 @@ def test_repos_reads_every_page():
     ]
 
 
+@pytest.mark.parametrize("suspended_at", [None, "2026-01-01T00:00:00Z"])
+def test_repos_skips_an_installation_that_refuses_access(suspended_at):
+    routes = installation_routes(repo_json("app"))
+    routes[INSTALLATIONS]["installations"].insert(
+        0, {"id": 8, "account": {"login": "Other"}, "suspended_at": suspended_at}
+    )
+    refused = "/user/installations/8/repositories?per_page=100&page=1"
+    routes[("GET", refused)] = httpx.Response(403, json={})
+    assert [repo.name for repo in router(routes).repos()] == ["app"]
+
+
+def test_repos_reports_a_rate_limit():
+    routes = installation_routes()
+    routes[("GET", REPOSITORIES + "1")] = httpx.Response(403, headers={"retry-after": "9"}, json={})
+    with pytest.raises(GitHubError) as error:
+        router(routes).repos()
+    assert error.value.status == 429
+
+
 def test_repo_is_found_case_insensitively():
     github = router(installation_routes(repo_json("App")))
     assert github.repo("demo", "app") == Repo("Demo", "App", True, "main", True)
