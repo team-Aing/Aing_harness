@@ -1,0 +1,140 @@
+"""Tables that map packages and files to findings."""
+
+import re
+import tomllib
+from fnmatch import fnmatchcase
+from pathlib import PurePosixPath
+
+import yaml
+
+from .dependencies import DependencyParseError
+from .units import is_python_marker
+
+STACKS = frozenset(
+    {
+        "python",
+        "fastapi",
+        "pytorch",
+        "ultralytics",
+        "transformers",
+        "peft",
+        "embeddings",
+        "vector-db",
+        "llm-api",
+        "typescript",
+        "react",
+        "nextjs",
+        "nestjs",
+        "java",
+        "kotlin",
+        "spring",
+        "rust",
+    }
+)
+TOOLS = frozenset({"ruff", "eslint", "oxlint", "prettier", "jest", "gradle", "ktlint", "spotless"})
+SIGNALS = frozenset({"training_code", "dataset_config", "model_serving", "notebooks"})
+
+WEB_FRAMEWORKS = frozenset({"fastapi", "flask", "litestar"})
+INFERENCE_LIBRARIES = frozenset({"torch", "onnxruntime", "transformers", "ultralytics", "vllm"})
+
+_PACKAGES = {
+    "fastapi": ("fastapi",),
+    "pytorch": ("torch", "pytorch"),
+    "ultralytics": ("ultralytics",),
+    "transformers": ("transformers",),
+    "peft": ("peft",),
+    "embeddings": ("sentence-transformers", "fastembed"),
+    "vector-db": (
+        "chromadb",
+        "faiss-cpu",
+        "faiss-gpu",
+        "qdrant-client",
+        "pinecone",
+        "weaviate-client",
+        "pgvector",
+        "pymilvus",
+    ),
+    "llm-api": (
+        "openai",
+        "anthropic",
+        "google-genai",
+        "google-generativeai",
+        "ollama",
+        "litellm",
+        "@anthropic-ai/sdk",
+    ),
+    "typescript": ("typescript",),
+    "react": ("react",),
+    "nextjs": ("next",),
+    "nestjs": ("@nestjs/core",),
+    "eslint": ("eslint",),
+    "oxlint": ("oxlint",),
+    "prettier": ("prettier",),
+    "jest": ("jest",),
+}
+_FINDING_BY_PACKAGE = {name: finding for finding, names in _PACKAGES.items() for name in names}
+_LLM_PREFIXES = ("langchain", "@ai-sdk/")
+
+_FILE_PATTERNS = {
+    "tsconfig.json": "typescript",
+    "Cargo.toml": "rust",
+    "ruff.toml": "ruff",
+    ".ruff.toml": "ruff",
+    "eslint.config.*": "eslint",
+    ".eslintrc*": "eslint",
+    ".oxlintrc.json": "oxlint",
+    ".prettierrc*": "prettier",
+    "prettier.config.*": "prettier",
+    "jest.config.*": "jest",
+    "*.ipynb": "notebooks",
+    "build.gradle": "gradle",
+    "build.gradle.kts": "gradle",
+}
+_BUILD_PATTERNS = {
+    "spring": r"org\.springframework|libs\.plugins\.spring",
+    "kotlin": r"kotlin\(\s*\"|org\.jetbrains\.kotlin|libs\.plugins\.kotlin|kotlin-maven-plugin",
+    "ktlint": r"ktlint",
+    "spotless": r"spotless",
+}
+_GRADLE_JAVA = r"""(?m)['"]java(?:-library)?['"]|^\s*`?java(?:-library)?`?\s*$"""
+
+
+def findings_for_package(name: str) -> frozenset[str]:
+    if name.startswith(_LLM_PREFIXES):
+        return frozenset({"llm-api"})
+    finding = _FINDING_BY_PACKAGE.get(name)
+    return frozenset({finding}) if finding else frozenset()
+
+
+def findings_for_file(path: str, text: str | None) -> frozenset[str]:
+    """Return findings from a file's name and, when given, its content."""
+    name = PurePosixPath(path).name
+    found = {finding for pattern, finding in _FILE_PATTERNS.items() if fnmatchcase(name, pattern)}
+    if is_python_marker(path):
+        found.add("python")
+    if text is None:
+        return frozenset(found)
+
+    try:
+        if name == "pyproject.toml" and "ruff" in tomllib.loads(text).get("tool", {}):
+            found.add("ruff")
+        if name.endswith((".yaml", ".yml")) and _is_dataset(yaml.safe_load(text)):
+            found.add("dataset_config")
+    except (ValueError, TypeError, RecursionError, yaml.YAMLError) as error:
+        raise DependencyParseError(f"{path}: {type(error).__name__}") from error
+    if name == "pom.xml" or name.startswith("build.gradle"):
+        found |= _build_findings(name, text)
+    return frozenset(found)
+
+
+def _is_dataset(data: object) -> bool:
+    return isinstance(data, dict) and {"train", "val", "names"} <= data.keys()
+
+
+def _build_findings(name: str, text: str) -> set[str]:
+    code = re.sub(r"(?s)<!--.*?-->|/\*.*?\*/|(?<!:)//[^\n]*", "", text)
+    found = {finding for finding, pattern in _BUILD_PATTERNS.items() if re.search(pattern, code)}
+    is_java = "kotlin" not in found if name == "pom.xml" else re.search(_GRADLE_JAVA, code)
+    if is_java:
+        found.add("java")
+    return found
