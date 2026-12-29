@@ -59,3 +59,15 @@ Unit paths come from an untrusted repository. The PR engine accepts only paths m
 - The full flow works in a browser against the demo server, including a conflict and a second run without changes.
 - `uv run pytest`, ruff, and the web app's lint, type check, tests, and build pass.
 - A fresh reviewer finds no open important issue.
+
+## Deferred after review
+
+- A repeated `POST /pr` opens a second PR. The server does not look for an open harness PR.
+- A branch named `harness` in the target repository makes every PR fail with a generic error.
+- A timeout while GitHub creates the branch can leave that branch behind.
+- Dropping a platform is not reported in the preview or the PR body.
+- Merging a hook rewrites the formatting of the whole settings file (line endings, tabs).
+- Analysis makes one request per file. Very large monorepos can use up the hourly GitHub quota.
+- An existing hook registration is never rewritten, so a later change to a matcher needs its own migration.
+- Server warnings and some error details are in English.
+- Reloading the analysis or an expired session clears the selection.
