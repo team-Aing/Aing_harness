@@ -1,0 +1,28 @@
+.list {
+  list-style: none;
+  margin: 0 0 32px;
+  padding: 0;
+  background: var(--surface);
+}
+
+.list li {
+  position: relative;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.list li:hover {
+  background: #f6f9f8;
+}
+
+.list a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The whole row opens the repository. */
+.list a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}

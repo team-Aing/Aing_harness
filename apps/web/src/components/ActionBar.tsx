@@ -1,0 +1,70 @@
+import { isOutdated, type Preview } from "@/lib/usePreview";
+import styles from "./ActionBar.module.css";
+
+function blockedReason(preview: Preview, readOnly: boolean): string | null {
+  if (readOnly) return "읽기 전용 저장소라서 PR을 만들 수 없어요.";
+  if (preview.pending) return "미리보기를 불러오는 중이에요.";
+  if (!preview.data || preview.error) return "미리보기가 있어야 PR을 만들 수 있어요.";
+  if (preview.stale) return "선택이 바뀌었어요. 다시 미리봐 주세요.";
+  if (isOutdated(preview.pr.error)) return "새 미리보기를 확인해 주세요.";
+  const conflicts = preview.data.files.filter((file) => file.status === "conflict").length;
+  if (conflicts) return `충돌 파일 ${conflicts}개에서 어떻게 할지 골라 주세요.`;
+  if (!preview.data.files.some((f) => f.status === "added" || f.status === "updated"))
+    return "바뀌는 파일이 없어서 PR을 만들지 않아요.";
+  return null;
+}
+
+export function ActionBar({
+  count,
+  inPreview,
+  preview,
+  readOnly,
+  onPreview,
+}: {
+  count: number;
+  inPreview: boolean;
+  preview: Preview;
+  readOnly: boolean;
+  onPreview: () => void;
+}) {
+  const reason = inPreview
+    ? blockedReason(preview, readOnly)
+    : count === 0
+      ? "항목을 먼저 골라 주세요."
+      : preview.stale
+        ? "선택이 바뀌어서 이전 미리보기는 쓸 수 없어요."
+        : null;
+
+  return (
+    <div className={styles.bar}>
+      <p className={styles.count} role="status">
+        {count}개 항목을 골랐어요
+      </p>
+      <p className="muted" id="action-reason" role="status">
+        {inPreview && preview.pr.data ? "" : reason}
+      </p>
+      {!inPreview && (
+        <button
+          type="button"
+          className="primary"
+          disabled={count === 0}
+          aria-describedby="action-reason"
+          onClick={onPreview}
+        >
+          변경 파일 미리보기
+        </button>
+      )}
+      {inPreview && !preview.pr.data && (
+        <button
+          type="button"
+          className="primary"
+          disabled={reason !== null || preview.pr.sending}
+          aria-describedby="action-reason"
+          onClick={() => void preview.createPr()}
+        >
+          {preview.pr.sending ? "PR을 만드는 중이에요" : "PR 만들기"}
+        </button>
+      )}
+    </div>
+  );
+}

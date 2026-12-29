@@ -1,0 +1,142 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100vh;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  max-width: 560px;
+  margin-left: auto;
+  padding: 48px 56px 48px 24px;
+}
+
+.name {
+  margin-bottom: 40px;
+  font-weight: 600;
+}
+
+.title {
+  margin-bottom: 16px;
+  font-size: 40px;
+  line-height: 1.25;
+}
+
+.lead {
+  max-width: 26em;
+  margin-bottom: 32px;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  padding: 48px 24px 48px 72px;
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.tree,
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.directory {
+  position: relative;
+  padding: 0 0 48px 48px;
+}
+
+.directory:last-child {
+  padding-bottom: 0;
+}
+
+.path {
+  font-family: var(--mono);
+  font-size: 28px;
+  line-height: 1.4;
+}
+
+.directory[data-geared="false"] .path {
+  opacity: 0.6;
+}
+
+.directory[data-geared="true"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 74px;
+  width: 12px;
+  background: var(--strap);
+  transform-origin: top;
+}
+
+.directory ul li {
+  position: relative;
+  display: grid;
+  padding-top: 20px;
+}
+
+.directory ul li::before {
+  content: "";
+  position: absolute;
+  left: -48px;
+  top: 24px;
+  width: 24px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--strap);
+  box-shadow: 0 0 0 4px var(--ink);
+}
+
+.directory ul code {
+  font-size: 16px;
+}
+
+.directory ul span {
+  color: var(--line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .directory[data-geared="true"]::before {
+    animation: fasten 600ms ease-out backwards;
+  }
+}
+
+@keyframes fasten {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro {
+    max-width: none;
+    margin: 0;
+    padding: 32px 20px 40px;
+  }
+
+  .name {
+    margin-bottom: 24px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .stage {
+    padding: 40px 20px;
+  }
+
+  .path {
+    font-size: 20px;
+  }
+}

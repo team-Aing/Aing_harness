@@ -1,0 +1,31 @@
+/* The band spans the window while its content follows the page column. */
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 32px;
+  padding: 12px 0;
+  background: var(--ink);
+  box-shadow: 0 0 0 100vmax var(--ink);
+  clip-path: inset(0 -100vmax);
+  color: var(--surface);
+}
+
+.bar a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.signOut {
+  border: 0;
+  padding: 4px 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.bar :focus-visible {
+  outline-color: var(--surface);
+}

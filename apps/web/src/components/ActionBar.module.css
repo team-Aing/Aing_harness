@@ -1,0 +1,21 @@
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  box-shadow: 0 -2px 12px rgb(18 52 59 / 16%);
+}
+
+.bar p {
+  margin: 0;
+}
+
+.count {
+  margin-right: auto !important;
+  font-weight: 600;
+}
