@@ -1,0 +1,17 @@
+id: write-issue
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 버그나 후속 작업을 중복 확인 후 하나의 이슈로 정리합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

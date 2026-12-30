@@ -1,0 +1,17 @@
+id: handle-feedback
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 채팅이나 회의에서 받은 피드백을 분류하고 확인한 뒤 반영합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

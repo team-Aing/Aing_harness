@@ -1,0 +1,17 @@
+id: git-commit
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 섞인 변경을 관심사별로 나눠 저장소 규칙에 맞게 커밋합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

@@ -1,0 +1,17 @@
+id: systematic-debugging
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 재현과 증거로 근본 원인을 찾은 뒤에 버그를 고칩니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

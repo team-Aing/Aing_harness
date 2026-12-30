@@ -1,0 +1,17 @@
+id: find-skill
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 필요한 노하우를 담은 공개 스킬을 찾아 검토하고, 승인을 받아 설치합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

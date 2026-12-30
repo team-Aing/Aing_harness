@@ -1,0 +1,17 @@
+id: write-pr
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 실제 커밋과 diff를 바탕으로 PR 제목, 본문, 라벨을 작성합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

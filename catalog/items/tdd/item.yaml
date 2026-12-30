@@ -1,0 +1,17 @@
+id: tdd
+kind: skill
+version: 0.1.0
+area: testing
+platforms: [claude, codex]
+summary: 기능이나 버그 수정을 작은 red-green-refactor 단위의 테스트 우선 방식으로 진행합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null
