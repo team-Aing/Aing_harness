@@ -5,11 +5,6 @@
   padding: 56px 24px 160px;
 }
 
-.title span {
-  color: var(--sub);
-  font-weight: 500;
-}
-
 .lead {
   margin: 14px 0 40px;
   color: var(--sub);
@@ -47,7 +42,7 @@
   flex: 1;
 }
 
-.field button {
+.field button[type="submit"] {
   min-height: 50px;
 }
 
@@ -55,10 +50,16 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.repo:hover {
+  border-color: var(--glow);
 }
 
 .repo svg,
-.repo a {
+.repo .change {
   color: var(--glow);
 }
 
@@ -68,15 +69,11 @@
   white-space: nowrap;
 }
 
-.repo a {
+.change {
   flex: none;
   margin-left: auto;
   font-size: 15px;
-  text-decoration: none;
-}
-
-.repo a:hover {
-  text-decoration: underline;
+  font-weight: 600;
 }
 
 @media (max-width: 640px) {

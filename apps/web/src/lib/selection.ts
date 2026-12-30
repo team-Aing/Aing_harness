@@ -18,10 +18,6 @@ export function matchSections(item: CatalogItem, recs: Recommendations): string[
   return item.scope === "repo" ? [REPO_SECTION] : rec.units;
 }
 
-export function isSelected(selection: Selection, id: string, section: string): boolean {
-  return selection[id]?.includes(section) ?? false;
-}
-
 export function setSelected(
   selection: Selection,
   id: string,
@@ -48,58 +44,50 @@ export function selectMatching(
   return selection;
 }
 
-// Adds to the current selection, so presets stack.
-export function applyPreset(
+// Adds to the current selection, so presets stack. Folders the user chose stay as they are.
+export function addMatching(
   selection: Selection,
   ids: string[],
   items: CatalogItem[],
   recs: Recommendations,
 ): { selection: Selection; skipped: string[] } {
-  let next = selection;
+  const next = { ...selection };
   const skipped: string[] = [];
   for (const id of ids) {
     const item = items.find((candidate) => candidate.id === id);
     const sections = item ? matchSections(item, recs) : [];
-    if (!sections.length) skipped.push(id);
-    for (const section of sections) next = setSelected(next, id, section, true);
+    if (sections.length === 0) skipped.push(id);
+    else next[id] ??= [...sections];
   }
   return { selection: next, skipped };
 }
 
-export function selectSection(
+export function hasAllMatching(
   selection: Selection,
-  section: string,
+  ids: string[],
   items: CatalogItem[],
   recs: Recommendations,
-): Selection {
-  return items
-    .filter((item) => matchSections(item, recs).includes(section))
-    .reduce((next, item) => setSelected(next, item.id, section, true), selection);
-}
-
-export function clearSection(selection: Selection, section: string): Selection {
-  return Object.keys(selection).reduce(
-    (next, id) => setSelected(next, id, section, false),
-    selection,
+): boolean {
+  const matching = items.filter(
+    (item) => ids.includes(item.id) && matchSections(item, recs).length > 0,
   );
+  return matching.length > 0 && matching.every((item) => selection[item.id]);
 }
 
-// Matching and manually added items of one section, strongest first.
-export function sectionItems(
-  section: string,
-  items: CatalogItem[],
+export function removeItems(selection: Selection, ids: string[]): Selection {
+  return Object.fromEntries(Object.entries(selection).filter(([id]) => !ids.includes(id)));
+}
+
+// Where an item goes when it is checked. Without a match it starts in a single folder.
+export function defaultSections(
+  item: CatalogItem,
   recs: Recommendations,
-  selection: Selection,
-): CatalogItem[] {
-  const rank = (item: CatalogItem) =>
-    matchSections(item, recs).includes(section)
-      ? recs.get(item.id)?.level === "strong"
-        ? 0
-        : 1
-      : 2;
-  return items
-    .filter((item) => rank(item) < 2 || isSelected(selection, item.id, section))
-    .sort((a, b) => rank(a) - rank(b));
+  unitPaths: string[],
+): string[] {
+  const matching = matchSections(item, recs);
+  if (matching.length > 0) return matching;
+  if (item.scope === "repo") return [REPO_SECTION];
+  return unitPaths.includes(".") ? ["."] : unitPaths.slice(0, 1);
 }
 
 export function buildPreviewRequest(

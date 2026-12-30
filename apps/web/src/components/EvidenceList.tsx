@@ -1,6 +1,6 @@
 import { requirementLabel } from "@/lib/labels";
 import type { Evidence } from "@/lib/types";
-import styles from "./DirectorySection.module.css";
+import styles from "./ItemCard.module.css";
 
 export function EvidenceList({ label, evidence }: { label: string; evidence: Evidence[] }) {
   if (evidence.length === 0) return null;

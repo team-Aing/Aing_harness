@@ -1,187 +1,174 @@
 "use client";
 
 import { useState } from "react";
-import { sectionName } from "@/lib/labels";
+import { KIND_LABEL } from "@/lib/labels";
 import {
+  addMatching,
   buildPreviewRequest,
-  clearSection,
-  isSelected,
-  PLATFORMS,
-  REPO_SECTION,
-  sectionItems,
+  defaultSections,
+  hasAllMatching,
+  matchSections,
+  removeItems,
   selectMatching,
-  selectSection,
   setSelected,
   supports,
   type Selection,
 } from "@/lib/selection";
-import type { AnalyzeResponse, CatalogResponse, Platform, Repo } from "@/lib/types";
+import type {
+  AnalyzeResponse,
+  CatalogItem,
+  CatalogResponse,
+  Kind,
+  Platform,
+  Repo,
+} from "@/lib/types";
 import { usePreview } from "@/lib/usePreview";
 import { ActionBar } from "./ActionBar";
-import { DirectorySection, Findings } from "./DirectorySection";
-import { EvidenceList } from "./EvidenceList";
-import { NotApplicable } from "./NotApplicable";
+import { Detected } from "./Detected";
+import { ItemCard } from "./ItemCard";
+import { KindSection } from "./KindSection";
 import { PlatformPicker } from "./PlatformPicker";
 import { PresetPanel } from "./PresetPanel";
 import { PreviewView } from "./PreviewView";
 import styles from "./Workbench.module.css";
 
+const KINDS = Object.keys(KIND_LABEL) as Kind[];
+
+// Without a result the catalog can be read, but nothing can be selected.
 export function Workbench({
   repo,
   catalog,
   result,
+  platforms,
+  onPlatforms,
   branchEdited,
   inPreview,
   onViewChange,
+  onPickRepo,
 }: {
-  repo: Repo;
+  repo?: Repo;
   catalog: CatalogResponse;
-  result: AnalyzeResponse;
+  result: AnalyzeResponse | null;
+  platforms: Platform[];
+  onPlatforms: (platforms: Platform[]) => void;
   branchEdited: boolean;
   inPreview: boolean;
   onViewChange: (inPreview: boolean) => void;
+  onPickRepo: () => void;
 }) {
-  const [platforms, setPlatforms] = useState<Platform[]>(PLATFORMS);
-  const [selection, setSelection] = useState<Selection>({});
-
-  const { analysis } = result;
-  const recs = new Map(result.recommendations.map((rec) => [rec.item_id, rec]));
+  const recs = new Map((result?.recommendations ?? []).map((rec) => [rec.item_id, rec]));
   const visible = catalog.items.filter((item) => supports(item, platforms));
-  const request = buildPreviewRequest(
-    { owner: repo.owner, repo: repo.name, base_branch: result.base_branch },
-    platforms,
-    selection,
-    catalog.items,
+  const [selection, setSelection] = useState<Selection>(() => selectMatching(visible, recs, true));
+  const branch = result?.base_branch ?? "";
+  const unitPaths = result?.analysis.units.map((unit) => unit.path) ?? [];
+  const preview = usePreview(
+    buildPreviewRequest(
+      { owner: repo?.owner ?? "", repo: repo?.name ?? "", base_branch: branch },
+      platforms,
+      selection,
+      catalog.items,
+    ),
   );
-  const preview = usePreview(request);
-  const picked = visible.filter((item) => selection[item.id]);
 
-  const sections = [REPO_SECTION, ...analysis.units.map((unit) => unit.path)].map(
-    (section, index) => ({
-      section,
-      anchor: `section-${index}`,
-      unit: analysis.units.find((unit) => unit.path === section),
-      items: sectionItems(section, visible, recs, selection),
-      chosen: visible.filter((item) => isSelected(selection, item.id, section)).length,
-    }),
-  );
-  const filled = sections.filter(({ items }) => items.length > 0);
-  // The repository-wide section is not a folder.
-  const empty = sections.filter(({ items, unit }) => items.length === 0 && unit);
+  // Strong matches first, then possible ones, then the rest.
+  const rank = (item: CatalogItem) =>
+    matchSections(item, recs).length === 0 ? 2 : recs.get(item.id)?.level === "strong" ? 0 : 1;
 
   return (
     <>
       <div hidden={inPreview}>
+        {result && (
+          <Detected
+            analysis={result.analysis}
+            items={visible}
+            recs={recs}
+            onSelection={setSelection}
+          />
+        )}
         <PresetPanel
           items={catalog.items}
           visible={visible}
           presets={catalog.presets}
           recs={recs}
           selection={selection}
+          disabled={!result}
           onSelection={setSelection}
         />
-        {analysis.partial && (
-          <p className="notice">일부만 확인했어요. 확인하지 못한 파일이 있을 수 있어요.</p>
-        )}
-        {analysis.warnings.length > 0 && (
-          <details className="notice">
-            <summary>분석 중 알림 {analysis.warnings.length}개</summary>
-            <ul>
-              {analysis.warnings.map((warning) => (
-                <li key={warning}>{warning}</li>
-              ))}
-            </ul>
-          </details>
-        )}
         <div className={styles.toolbar}>
-          <PlatformPicker platforms={platforms} onChange={setPlatforms} />
-          <div className="row">
-            <button
-              type="button"
-              className="button"
-              onClick={() => setSelection(selectMatching(visible, recs, true))}
-            >
-              확실한 항목만
-            </button>
-            <button
-              type="button"
-              className="button"
-              onClick={() => setSelection(selectMatching(visible, recs, false))}
-            >
-              맞는 항목 모두
-            </button>
-            <button type="button" className="link" onClick={() => setSelection({})}>
-              모두 해제
-            </button>
-          </div>
+          <PlatformPicker platforms={platforms} onChange={onPlatforms} />
         </div>
-        {filled.length > 1 && (
-          <nav aria-label="폴더">
-            <ul className={styles.folders}>
-              {filled.map(({ section, anchor, items, chosen }) => (
-                <li key={section}>
-                  <a href={`#${anchor}`}>
-                    {sectionName(section)}
-                    <span data-on={chosen > 0}>
-                      {chosen}/{items.length}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        {filled.map(({ section, anchor, unit, items }) => (
-          <DirectorySection
-            key={section}
-            anchor={anchor}
-            section={section}
-            unit={unit}
-            items={items}
-            recs={recs}
-            selection={selection}
-            onToggle={(id, on) => setSelection(setSelected(selection, id, section, on))}
-            onSelectAll={() => setSelection(selectSection(selection, section, visible, recs))}
-            onClear={() => setSelection(clearSection(selection, section))}
-          />
-        ))}
-        {empty.length > 0 && (
-          <section className={styles.empty} aria-label="추천 항목이 없는 폴더">
-            <h2>추천 항목이 없는 폴더</h2>
-            <ul>
-              {empty.map(({ section, unit }) => (
-                <li key={section}>
-                  <span>{sectionName(section)}</span>
-                  {unit && <Findings unit={unit} />}
-                  {unit && <EvidenceList label="감지 근거 보기" evidence={unit.evidence} />}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <NotApplicable
-          items={visible}
-          recs={recs}
-          selection={selection}
-          unitPaths={analysis.units.map((unit) => unit.path)}
-          partial={analysis.partial}
-          onAdd={(id, section) => setSelection(setSelected(selection, id, section, true))}
-        />
+        {KINDS.map((kind) => {
+          const items = visible
+            .filter((item) => item.kind === kind)
+            .sort((a, b) => rank(a) - rank(b));
+          if (items.length === 0) return null;
+          const ids = items.map((item) => item.id);
+          const allOn = hasAllMatching(selection, ids, items, recs);
+          return (
+            <KindSection
+              key={kind}
+              kind={kind}
+              total={items.length}
+              chosen={items.filter((item) => selection[item.id]).length}
+              allOn={allOn}
+              onToggleAll={
+                items.some((item) => rank(item) < 2)
+                  ? () =>
+                      setSelection(
+                        allOn
+                          ? removeItems(selection, ids)
+                          : addMatching(selection, ids, items, recs).selection,
+                      )
+                  : undefined
+              }
+            >
+              {items.map((item) => {
+                const sections = selection[item.id] ?? [];
+                const targets = defaultSections(item, recs, unitPaths);
+                return (
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    rec={recs.get(item.id)}
+                    sections={sections}
+                    unitPaths={unitPaths}
+                    partial={result?.analysis.partial ?? false}
+                    clashes={sections.length ? item.conflicts.filter((id) => selection[id]) : []}
+                    disabled={!result || targets.length === 0}
+                    onToggle={(on) =>
+                      setSelection(
+                        on
+                          ? { ...selection, [item.id]: targets }
+                          : removeItems(selection, [item.id]),
+                      )
+                    }
+                    onSection={(section, on) =>
+                      setSelection(setSelected(selection, item.id, section, on))
+                    }
+                  />
+                );
+              })}
+            </KindSection>
+          );
+        })}
       </div>
-      {inPreview && (
+      {inPreview && repo && (
         <PreviewView
           repo={repo}
-          branch={result.base_branch}
+          branch={branch}
           preview={preview}
           onBack={() => onViewChange(false)}
         />
       )}
       <ActionBar
-        items={picked}
+        items={visible.filter((item) => selection[item.id])}
+        repo={repo}
+        branch={branch}
+        ready={result !== null}
         inPreview={inPreview}
         preview={preview}
-        readOnly={!repo.can_write}
         branchEdited={branchEdited}
+        onPickRepo={onPickRepo}
         onPreview={() => {
           onViewChange(true);
           preview.open();

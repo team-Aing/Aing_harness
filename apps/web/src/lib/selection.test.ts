@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { analyze, items } from "@/test/fixtures";
 import {
-  applyPreset,
+  addMatching,
   buildPreviewRequest,
-  clearSection,
+  defaultSections,
+  hasAllMatching,
+  removeItems,
   REPO_SECTION,
-  sectionItems,
   selectMatching,
-  selectSection,
-  setSelected,
 } from "./selection";
 
 const recs = new Map(analyze.recommendations.map((rec) => [rec.item_id, rec]));
 const target = { owner: "octo", repo: "vision", base_branch: "main" };
+const byId = (id: string) => items.find((item) => item.id === id)!;
 
 describe("selection", () => {
   it("selects strong and possible matches, or only strong ones", () => {
@@ -27,23 +27,35 @@ describe("selection", () => {
     ]);
   });
 
-  it("stacks a preset on the selection and reports what did not fit", () => {
+  it("stacks items on the selection and reports what did not fit", () => {
     const start = { "leakage-checker": ["ml"] };
-    const result = applyPreset(start, ["pytorch-training", "nextjs-arch"], items, recs);
+    const result = addMatching(start, ["pytorch-training", "nextjs-arch"], items, recs);
     expect(result.selection).toEqual({ ...start, "pytorch-training": ["ml"] });
     expect(result.skipped).toEqual(["nextjs-arch"]);
   });
 
-  it("selects and clears one directory only", () => {
-    const all = selectSection({ "weight-guard": [REPO_SECTION] }, "ml", items, recs);
-    expect(Object.keys(all)).toHaveLength(3);
-    expect(clearSection(all, "ml")).toEqual({ "weight-guard": [REPO_SECTION] });
+  it("keeps the folders the user chose when a preset adds the same item", () => {
+    const start = { "pytorch-training": ["web"] };
+    expect(addMatching(start, ["pytorch-training"], items, recs).selection).toEqual(start);
   });
 
-  it("lists a manually added item in its directory after the matches", () => {
-    const selection = setSelected({}, "nextjs-arch", "web", true);
-    expect(sectionItems("web", items, recs, selection).map((i) => i.id)).toEqual(["nextjs-arch"]);
-    expect(sectionItems("web", items, recs, {})).toEqual([]);
+  it("counts a preset as on when every matching item is selected", () => {
+    const ids = ["pytorch-training", "nextjs-arch"];
+    expect(hasAllMatching({ "pytorch-training": ["ml"] }, ids, items, recs)).toBe(true);
+    expect(hasAllMatching({}, ids, items, recs)).toBe(false);
+    expect(hasAllMatching({}, ["nextjs-arch"], items, recs)).toBe(false);
+    expect(removeItems({ "pytorch-training": ["ml"], "weight-guard": [""] }, ids)).toEqual({
+      "weight-guard": [""],
+    });
+  });
+
+  it("places an item in its matching folders, or in one folder when none match", () => {
+    const paths = ["ml", "web"];
+    expect(defaultSections(byId("pytorch-training"), recs, paths)).toEqual(["ml"]);
+    expect(defaultSections(byId("nextjs-arch"), recs, paths)).toEqual(["ml"]);
+    expect(defaultSections(byId("nextjs-arch"), recs, ["ml", "."])).toEqual(["."]);
+    expect(defaultSections(byId("nextjs-arch"), recs, [])).toEqual([]);
+    expect(defaultSections(byId("weight-guard"), new Map(), [])).toEqual([REPO_SECTION]);
   });
 
   it("builds a request without units for repo items and without unsupported platforms", () => {
