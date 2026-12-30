@@ -1,0 +1,20 @@
+id: command-guard
+kind: hook
+version: 0.1.0
+area: guard
+platforms: [claude, codex]
+summary: 강제 푸시나 대량 삭제처럼 되돌리기 어려운 명령을 막습니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: [shell.mjs, commit.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: PreToolUse
+  matcher: Bash|PowerShell

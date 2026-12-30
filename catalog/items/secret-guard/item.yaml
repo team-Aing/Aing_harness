@@ -1,0 +1,20 @@
+id: secret-guard
+kind: hook
+version: 0.1.0
+area: guard
+platforms: [claude, codex]
+summary: 비밀 키와 토큰이 든 파일이 커밋되지 않도록 막습니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: [shell.mjs, commit.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: PreToolUse
+  matcher: Bash|PowerShell

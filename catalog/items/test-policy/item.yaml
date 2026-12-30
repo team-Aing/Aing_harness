@@ -1,0 +1,17 @@
+id: test-policy
+kind: rule
+version: 0.1.0
+area: rules
+platforms: [claude]
+summary: 실패하는 테스트를 약화하지 않고 믿을 수 있는 테스트를 쓰게 해 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

@@ -1,0 +1,17 @@
+id: openapi
+kind: rule
+version: 0.1.0
+area: rules
+platforms: [claude]
+summary: OpenAPI 명세와 구현이 함께 움직이고 호환성을 지키게 해 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

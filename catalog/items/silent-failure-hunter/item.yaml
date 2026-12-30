@@ -1,0 +1,17 @@
+id: silent-failure-hunter
+kind: agent
+version: 0.1.0
+area: general
+platforms: [claude, codex]
+summary: 오류가 조용히 사라지는 코드를 읽기 전용으로 찾아 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

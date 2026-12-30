@@ -1,0 +1,17 @@
+id: prompt-polisher
+kind: agent
+version: 0.1.0
+area: general
+platforms: [claude, codex]
+summary: 프롬프트와 에이전트 지침의 결함을 의도를 유지한 채 고쳐 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null
