@@ -1,0 +1,17 @@
+id: rust-testing
+kind: skill
+version: 0.1.0
+area: rust
+platforms: [claude, codex]
+summary: Rust 단위, 통합, 문서 테스트를 작성하고 정확히 골라 실행합니다.
+scope: unit
+requires:
+  all_stacks: [rust]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

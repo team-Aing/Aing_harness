@@ -1,0 +1,20 @@
+id: gradle-test
+kind: hook
+version: 0.1.0
+area: jvm
+platforms: [claude, codex]
+summary: 작업을 마칠 때 바뀐 Gradle 모듈의 테스트를 실행합니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: [gradle]
+  signals: []
+conflicts: []
+shared: [tool-hook.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: Stop
+  matcher: "*"

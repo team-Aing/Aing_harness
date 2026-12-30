@@ -1,0 +1,17 @@
+id: kotlin-convention-validator
+kind: agent
+version: 0.1.0
+area: jvm
+platforms: [claude, codex]
+summary: 변경한 Kotlin 파일이 기존 코드 관례와 다른 곳을 읽기 전용으로 찾습니다.
+scope: unit
+requires:
+  all_stacks: [kotlin]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

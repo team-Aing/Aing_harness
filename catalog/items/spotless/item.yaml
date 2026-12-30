@@ -1,0 +1,20 @@
+id: spotless
+kind: hook
+version: 0.1.0
+area: jvm
+platforms: [claude, codex]
+summary: 파일을 고칠 때마다 그 파일만 Spotless 설정으로 정리합니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: [spotless]
+  signals: []
+conflicts: []
+shared: [tool-hook.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: PostToolUse
+  matcher: "Edit|Write|apply_patch"
