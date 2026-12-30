@@ -147,6 +147,24 @@ describe("workbench", () => {
     expect(box.checked).toBe(true);
   });
 
+  it("sends only the chosen tool and goes back to both", async () => {
+    const { calls, click } = await start();
+    const chosen = () =>
+      (screen.getAllByRole("radio") as HTMLInputElement[]).map((radio) => radio.checked);
+    expect(chosen()).toEqual([true, false, false]);
+    await click("Codex", "radio");
+    await click("확실한 항목만");
+    await click("변경 파일 미리보기");
+    await screen.findByText("a.md");
+    expect(calls.at(-1)?.body).toMatchObject({ platforms: ["codex"] });
+    await click("선택으로 돌아가기");
+    await click("모두 사용", "radio");
+    await click("변경 파일 미리보기");
+    await vi.waitFor(() =>
+      expect(calls.at(-1)?.body).toMatchObject({ platforms: ["claude", "codex"] }),
+    );
+  });
+
   it("applies and saves presets", async () => {
     const { user, click } = await start();
     await click("비전 학습");

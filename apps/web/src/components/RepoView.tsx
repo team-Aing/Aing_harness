@@ -34,6 +34,7 @@ export function RepoView({ owner, name }: { owner: string; name: string }) {
           <wbr />
           {name}
         </h1>
+        <p className={styles.lead}>폴더마다 맞는 스킬, 에이전트, 훅을 골라 PR 하나로 보내요.</p>
         {setup.loading && (
           <p role="status" className="loading">
             저장소 정보를 불러오는 중이에요.
@@ -72,31 +73,45 @@ function Analysis({ repo, catalog }: { repo: Repo; catalog: CatalogResponse }) {
 
   return (
     <>
-      <form
-        className={styles.branch}
-        hidden={inPreview}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const next = draft.trim();
-          if (!next) return;
-          if (next === branch) analysis.retry();
-          else setBranch(next);
-        }}
-      >
-        <label>
-          <Icon name="branch" size={16} />
-          기준 브랜치
-          <input
-            type="text"
-            className="mono"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-        </label>
-        <button type="submit" className="button">
-          다시 불러오기
-        </button>
-      </form>
+      <section className="panel" aria-labelledby="target" hidden={inPreview}>
+        <h2 id="target">보낼 곳</h2>
+        <p className="muted">이 브랜치를 분석하고, 여기로 PR을 보내요.</p>
+        <form
+          className={styles.target}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const next = draft.trim();
+            if (!next) return;
+            if (next === branch) analysis.retry();
+            else setBranch(next);
+          }}
+        >
+          <div className={styles.field}>
+            저장소
+            <div className={styles.repo}>
+              <Icon name="folder" />
+              <span>
+                {repo.owner}/{repo.name}
+              </span>
+              <Link href="/">바꾸기</Link>
+            </div>
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="branch">기준 브랜치</label>
+            <div className="row">
+              <input
+                id="branch"
+                type="text"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <button type="submit" className="button">
+                다시 불러오기
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
       {analysis.loading && (
         <p role="status" className="loading">
           저장소를 분석하는 중이에요.

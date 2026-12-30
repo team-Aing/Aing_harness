@@ -1,5 +1,4 @@
 import { needsNewPreview, type Preview } from "@/lib/usePreview";
-import { sectionName } from "@/lib/labels";
 import type { CatalogItem } from "@/lib/types";
 import { KindTile } from "./Icon";
 import styles from "./ActionBar.module.css";
@@ -18,22 +17,21 @@ function blockedReason(preview: Preview, readOnly: boolean): string | null {
 }
 
 export function ActionBar({
-  count,
-  chosen,
+  items,
   inPreview,
   preview,
   readOnly,
   branchEdited,
   onPreview,
 }: {
-  count: number;
-  chosen: { section: string; chosen: CatalogItem[] }[];
+  items: CatalogItem[];
   inPreview: boolean;
   preview: Preview;
   readOnly: boolean;
   branchEdited: boolean;
   onPreview: () => void;
 }) {
+  const count = items.length;
   const reason = inPreview
     ? blockedReason(preview, readOnly)
     : count === 0
@@ -45,30 +43,20 @@ export function ActionBar({
           : null;
 
   return (
-    <aside className={styles.panel} aria-label="PR에 담을 항목">
-      <p className={styles.count} role="status">
-        <strong>{count}개</strong> 항목을 골랐어요
-      </p>
-      {chosen.length > 0 && (
-        <div className={styles.list}>
-          {chosen.map(({ section, chosen: items }) => (
-            <section key={section}>
-              <h3>{sectionName(section)}</h3>
-              <ul>
-                {items.map((item) => (
-                  <li key={item.id}>
-                    <KindTile kind={item.kind} small />
-                    {item.id}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      )}
-      <p className={styles.reason} id="action-reason" role="status">
-        {inPreview && preview.pr.data ? "" : reason}
-      </p>
+    <aside className={styles.dock} aria-label="PR에 담을 항목">
+      <span className={styles.tiles} aria-hidden="true">
+        {items.slice(0, 5).map((item) => (
+          <KindTile key={item.id} kind={item.kind} />
+        ))}
+      </span>
+      <div className={styles.text}>
+        <p role="status">
+          <strong>{count}개</strong> 항목을 골랐어요
+        </p>
+        <p className={styles.reason} id="action-reason" role="status">
+          {inPreview && preview.pr.data ? "" : reason}
+        </p>
+      </div>
       {!inPreview && (
         <button
           type="button"

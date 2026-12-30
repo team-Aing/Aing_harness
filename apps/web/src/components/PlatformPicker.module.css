@@ -1,0 +1,55 @@
+.picker {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--glass);
+}
+
+.picker label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 20px;
+  border-radius: 999px;
+  color: var(--sub);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 200ms,
+    color 200ms;
+}
+
+.picker label:hover {
+  color: var(--ink);
+}
+
+.picker label:has(:checked) {
+  background: var(--ink);
+  color: #000;
+}
+
+.picker label:has(:focus-visible) {
+  outline: 3px solid var(--glow);
+  outline-offset: 2px;
+}
+
+/* The label is the visible control. */
+.picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .picker label {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}

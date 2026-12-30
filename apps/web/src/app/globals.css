@@ -2,6 +2,8 @@
   --ink: #f5f5f7;
   --sub: #a1a1a6;
   --line: #2b2b2f;
+  --hairline: rgb(255 255 255 / 11%);
+  --glass: rgb(38 40 50 / 46%);
   --edge: #48484d;
   --ground: #000000;
   --surface: #151517;
@@ -53,6 +55,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Light behind the glass panels. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(46vw 60vh at 96% 12%, rgb(0 113 227 / 34%), transparent),
+    radial-gradient(40vw 60vh at 78% -8%, rgb(128 70 255 / 26%), transparent),
+    radial-gradient(44vw 60vh at 0 100%, rgb(30 150 190 / 15%), transparent);
+}
+
 h1,
 h2,
 h3 {
@@ -101,9 +115,22 @@ code,
 }
 
 .page {
-  max-width: 1240px;
+  max-width: calc(1240px + 48px);
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding: 56px 24px 100px;
+}
+
+.panel {
+  margin-bottom: 24px;
+  padding: 32px;
+  border: 1px solid var(--hairline);
+  border-radius: 28px;
+  background: var(--glass);
+}
+
+.panel h2 {
+  margin-bottom: 6px;
+  font-size: 21px;
 }
 
 .muted {
@@ -305,6 +332,11 @@ summary {
   }
 
   .page {
-    padding: 24px 16px 48px;
+    padding: 32px 16px 48px;
+  }
+
+  .panel {
+    padding: 22px 18px;
+    border-radius: 24px;
   }
 }

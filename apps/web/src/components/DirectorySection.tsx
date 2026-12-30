@@ -56,7 +56,7 @@ export function DirectorySection({
         <div className={styles.actions}>
           <button
             type="button"
-            className="link"
+            className="button"
             aria-label={`${name} 모두 고르기`}
             onClick={onSelectAll}
           >
