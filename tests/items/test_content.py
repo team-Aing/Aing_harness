@@ -239,7 +239,17 @@ def test_preset(path):
 
 def test_presets_exist():
     names = {p.stem for p in (CATALOG / "presets").glob("*.yaml")}
-    assert names == {"vision-training", "language-model-training"}
+    assert names == {
+        "vision-training",
+        "language-model-training",
+        "rag",
+        "model-serving",
+        "full-stack-ai",
+    }
+
+
+def test_every_planned_item_exists():
+    assert set(PRESENT) == set(EXPECTED)
 
 
 @pytest.mark.parametrize("path", sorted(CATALOG.rglob("*.mjs")), ids=lambda p: p.parent.name)

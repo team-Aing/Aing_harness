@@ -1,0 +1,17 @@
+id: ultralytics-finetune
+kind: skill
+version: 0.1.0
+area: training
+platforms: [claude, codex]
+summary: YOLO 데이터 설정, 학습, 검증, 내보내기를 점검하며 진행합니다.
+scope: unit
+requires:
+  all_stacks: [ultralytics]
+  any_stacks: []
+  tools: []
+  signals: [training_code]
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

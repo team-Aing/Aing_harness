@@ -1,6 +1,13 @@
 name: 언어 모델 학습
-description: 언어 모델을 PyTorch로 학습하거나 미세 조정할 때 재현 가능한 학습, 평가 데이터 누수 점검, 체크포인트 커밋 차단을 설정합니다.
+description: 언어 모델을 학습하거나 미세 조정할 때 데이터 점검, 실험 기록, 평가, 공개 준비를 돕고 가중치 커밋을 막습니다.
 items:
-  - pytorch-training
+  - dataset-check
   - leakage-checker
+  - ml-experiment
+  - pytorch-training
+  - transformers-finetune
+  - training-diagnoser
+  - model-eval
+  - model-release
   - weight-guard
+  - notebook-clean
