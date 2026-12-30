@@ -144,7 +144,11 @@ def test_rejects_bad_id(root, item_id, folder):
 
 @pytest.mark.parametrize(
     ("kind", "source"),
-    [(kind, source) for kind, sources in SOURCES.items() for source in set(sources.values())],
+    [
+        (kind, source)
+        for kind, sources in SOURCES.items()
+        for source in dict.fromkeys(sources.values())
+    ],
 )
 def test_rejects_missing_platform_source(root, kind, source):
     changes = {"kind": kind, "platforms": list(SOURCES[kind])}
