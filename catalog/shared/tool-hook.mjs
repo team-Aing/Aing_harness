@@ -3,11 +3,21 @@
 // not installed, and reports problems to the agent with exit code 2.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmdirSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 
 const WINDOWS = process.platform === "win32";
 const MAX_LINES = 60;
+const LOCK_WAIT = 60_000;
+const LOCK_LIFETIME = 330_000; // Longer than any edit hook runs.
 
 // `event` is "edit" (PostToolUse: the files of this edit) or "stop" (Stop: every file that
 // differs from HEAD). `extensions` filters them. `check({root, files, note})` returns the text to
@@ -31,7 +41,8 @@ export function runToolHook({ name, event, extensions }, check) {
         !relative(root, file).split("/").includes("node_modules"),
     );
     if (!files.length) return;
-    const report = check({ root, files, note });
+    const work = () => check({ root, files, note });
+    const report = event === "edit" ? takeTurns(root, work) : work();
     if (report) {
       process.stderr.write(`${name} found problems:\n${shorten(report)}\n`);
       process.exitCode = 2;
@@ -40,6 +51,40 @@ export function runToolHook({ name, event, extensions }, check) {
     // A broken check must not stop the user's work.
     note(`hook error: ${String(error.message).split("\n")[0]}`);
   }
+}
+
+// Agents run the hooks of one edit at the same time. Two formatters that rewrite the same file
+// would lose each other's changes, so edit hooks of a repository run one after another.
+function takeTurns(root, work) {
+  const lock = path.join(git(root, ["rev-parse", "--absolute-git-dir"]).trim(), "aing-harness.lock");
+  const locked = acquire(lock);
+  try {
+    return work();
+  } finally {
+    if (locked) rmdirSync(lock);
+  }
+}
+
+// Creates the lock folder. Returns false when that is impossible or takes too long: a check
+// without the lock is better than none.
+function acquire(lock) {
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  for (const start = Date.now(); Date.now() - start < LOCK_WAIT; Atomics.wait(pause, 0, 0, 50)) {
+    try {
+      mkdirSync(lock);
+      return true;
+    } catch (error) {
+      // Windows reports EPERM while another process is removing the folder.
+      if (error.code !== "EEXIST" && error.code !== "EPERM") return false;
+    }
+    try {
+      // Left behind by a hook that was killed.
+      if (Date.now() - statSync(lock).mtimeMs > LOCK_LIFETIME) rmdirSync(lock);
+    } catch {
+      // Another hook removed it first.
+    }
+  }
+  return false;
 }
 
 // Git and temp folders may name the same file differently (links, 8.3 names).
@@ -148,6 +193,54 @@ export function readJson(dir, name) {
   }
 }
 
+// Runs `check(dir, files, command)` once for every folder `find(file)` returns, with the command
+// `tool(folder of the first file)` returns. Joins what the checks report.
+export function forEachProject({ root, files, note }, { find, tool, missing }, check) {
+  const reports = [];
+  for (const [dir, group] of groupBy(files, find)) {
+    const command = tool(path.dirname(group[0]));
+    if (command) reports.push(check(dir, group, command));
+    else note(`${missing} for ${relative(root, dir) || "."}, so nothing was checked.`);
+  }
+  return reports.filter(Boolean).join("\n");
+}
+
+// The nearest folder with a config file whose name matches `pattern`, or whose package.json has
+// the `key` entry, or null.
+export function configDir(root, file, pattern, key) {
+  return findUp(
+    root,
+    file,
+    (dir) =>
+      readdirSync(dir).some((name) => pattern.test(name)) ||
+      (key !== undefined && readJson(dir, "package.json")?.[key] !== undefined),
+  );
+}
+
+export function dependsOn(dir, name) {
+  const manifest = readJson(dir, "package.json");
+  return Boolean(manifest?.dependencies?.[name] ?? manifest?.devDependencies?.[name]);
+}
+
+// Whether a Gradle script or version catalog in this folder matches `pattern`.
+export function gradleMentions(dir, pattern) {
+  const names = ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"];
+  return [...names, "gradle/libs.versions.toml"].some((name) => pattern.test(readText(dir, name)));
+}
+
+// Whether a path may go to the Gradle wrapper. On Windows it passes through cmd.exe and a batch
+// file, so only characters that neither of them treats specially are allowed.
+export const safeArgument = (text) => /^[\p{L}\p{M}\p{N} ._\-@+:/\\]+$/u.test(text);
+
+// Gradle output without stack traces, task headers and general advice.
+export function trimGradle(output) {
+  return output
+    .split(/^\* Try:/m)[0]
+    .split(/\r?\n/)
+    .filter((line) => line.trim() && !/^\s*(at |\.\.\. \d+ more)|^> Task /.test(line))
+    .join("\n");
+}
+
 // The command for a tool installed in node_modules, or null. Node runs the script itself, so
 // this needs no shell and works the same on Windows.
 export function nodeTool(root, dir, packageName, bin = packageName) {
@@ -193,9 +286,10 @@ export function gradleTool(root, file) {
 }
 
 // Runs a command from the functions above. `output` joins stdout and stderr.
-export function run([program, ...first], args, cwd, seconds = 120) {
+export function run([program, ...first], args, cwd, seconds = 120, input) {
   const result = spawnSync(program, [...first, ...args], {
     cwd,
+    input,
     encoding: "utf8",
     timeout: seconds * 1000,
     maxBuffer: 64 * 1024 * 1024,
@@ -204,7 +298,8 @@ export function run([program, ...first], args, cwd, seconds = 120) {
   });
   if (result.error?.code === "ETIMEDOUT") throw new Error(`stopped after ${seconds} seconds.`);
   if (result.error) throw result.error;
-  return { code: result.status, output: `${result.stdout}\n${result.stderr}`.trim() };
+  const output = `${result.stdout}\n${result.stderr}`.trim();
+  return { code: result.status, output, stdout: result.stdout };
 }
 
 function shorten(text) {

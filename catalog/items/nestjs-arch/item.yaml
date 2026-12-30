@@ -1,0 +1,17 @@
+id: nestjs-arch
+kind: skill
+version: 0.1.0
+area: web
+platforms: [claude, codex]
+summary: NestJS의 모듈, 주입, 검증, 트랜잭션 구조를 점검하며 작성합니다.
+scope: unit
+requires:
+  all_stacks: [nestjs]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

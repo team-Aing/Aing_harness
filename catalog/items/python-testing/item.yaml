@@ -1,0 +1,17 @@
+id: python-testing
+kind: skill
+version: 0.1.0
+area: python
+platforms: [claude, codex]
+summary: pytest 테스트의 배치, 픽스처, 대역, 실행을 바르게 작성합니다.
+scope: unit
+requires:
+  all_stacks: [python]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

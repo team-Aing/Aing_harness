@@ -1,0 +1,20 @@
+id: oxlint
+kind: hook
+version: 0.1.0
+area: web
+platforms: [claude, codex]
+summary: 파일을 고칠 때마다 oxlint로 자동 수정하고 남은 오류를 알려 줍니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: [oxlint]
+  signals: []
+conflicts: []
+shared: [tool-hook.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: PostToolUse
+  matcher: "Edit|Write|apply_patch"
