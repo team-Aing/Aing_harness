@@ -195,6 +195,9 @@ The analyzer receives a snapshot: the commit SHA, the file list, a truncation fl
 | RAG and LLM apps | Embedding, vector database, or LLM API libraries | `rag-pipeline`, `llm-app` |
 | Model serving | A web framework and an inference library in the same unit | `model-serving` |
 | Notebooks | `.ipynb` files | `notebook-clean` |
+| Camera and image processing | OpenCV or MediaPipe | `vision-inference` |
+| Databases | An ORM or migration library | `db-migration` |
+| GitHub Actions | `.github/workflows/*.yml` | `github-actions` |
 
 Training code means evidence such as an optimizer step, a backward pass, a trainer call, or a YOLO `train` call. `torch` alone is not enough, because inference projects also depend on it.
 
