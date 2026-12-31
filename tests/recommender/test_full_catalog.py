@@ -28,6 +28,7 @@ REPOSITORIES = {
     "vision": project("torch", "ultralytics", train=TRAIN),
     "language": project("torch", "transformers", "peft", train=TRAIN),
     "rag": project("fastapi", "sentence-transformers", "chromadb", "openai", main="import openai"),
+    "camera": {"main.py": "import cv2\nimport mediapipe\n", "requirements.txt": "mediapipe\n"},
     "web": {"package.json": '{"dependencies": {"next": "16.0.0", "react": "19.0.0"}}'},
 }
 
@@ -35,7 +36,8 @@ STRONG = {
     "vision": {"ultralytics-finetune", "pytorch-training", "dataset-check"},
     "language": {"transformers-finetune", "pytorch-training", "dataset-check"},
     "rag": {"rag-pipeline", "llm-app", "fastapi-arch"},
-    "web": {"nextjs-arch", "e2e-check", "api-contract"},
+    "camera": {"vision-inference"},
+    "web": {"nextjs-arch", "e2e-check", "api-contract", "react-patterns", "accessibility-check"},
 }
 
 

@@ -2,7 +2,7 @@ id: accessibility-check
 kind: skill
 version: 0.1.0
 area: web
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 변경한 화면의 키보드 조작, 이름, 대비 등 접근성을 점검합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null
