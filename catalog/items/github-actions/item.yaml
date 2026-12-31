@@ -1,0 +1,17 @@
+id: github-actions
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: GitHub Actions 워크플로를 작성하고 실패 로그를 근거로 고칩니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: [github-actions]
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

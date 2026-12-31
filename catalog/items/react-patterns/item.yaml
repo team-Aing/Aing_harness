@@ -1,0 +1,17 @@
+id: react-patterns
+kind: skill
+version: 0.1.0
+area: web
+platforms: [claude, codex]
+summary: React 컴포넌트의 상태, 이펙트, 렌더링 패턴을 점검합니다.
+scope: unit
+requires:
+  all_stacks: [react]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

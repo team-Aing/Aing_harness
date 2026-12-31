@@ -1,0 +1,17 @@
+id: db-migration
+kind: skill
+version: 0.1.0
+area: data
+platforms: [claude, codex]
+summary: 프로젝트의 마이그레이션 도구로 스키마를 단계적으로 안전하게 바꿉니다.
+scope: unit
+requires:
+  all_stacks: [database]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null
