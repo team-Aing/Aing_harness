@@ -1,0 +1,20 @@
+id: clippy
+kind: hook
+version: 0.1.0
+area: rust
+platforms: [claude, codex]
+summary: 작업을 마칠 때 바뀐 Rust 패키지를 Clippy로 검사합니다.
+scope: unit
+requires:
+  all_stacks: [rust]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: [tool-hook.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: Stop
+  matcher: "*"

@@ -1,0 +1,20 @@
+id: ktlint
+kind: hook
+version: 0.1.0
+area: jvm
+platforms: [claude, codex]
+summary: Kotlin 파일을 고칠 때마다 ktlint로 정리하고 남은 문제를 알려 줍니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: [ktlint]
+  signals: []
+conflicts: []
+shared: [tool-hook.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: PostToolUse
+  matcher: "Edit|Write|apply_patch"
