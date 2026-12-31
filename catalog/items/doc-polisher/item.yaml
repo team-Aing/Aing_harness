@@ -2,7 +2,7 @@ id: doc-polisher
 kind: agent
 version: 0.1.0
 area: general
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 저장소와 대조해 문서를 정확하고 짧고 찾기 쉽게 다듬어 줍니다.
 scope: repo
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

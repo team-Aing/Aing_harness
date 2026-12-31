@@ -18,9 +18,9 @@ from .render import (
     render_shared,
     supported_platforms,
 )
-from .settings import merge_hooks
+from .settings import merge_hooks, merge_named_hooks
 
-_PLATFORM_ORDER: tuple[Platform, ...] = ("claude", "codex")
+_PLATFORM_ORDER: tuple[Platform, ...] = ("claude", "codex", "antigravity")
 # Unit paths come from the target repository and end up in prompts and globs.
 _UNIT = re.compile(r"[\w .\-/@+()]+")
 
@@ -196,7 +196,8 @@ def _settings_change(base: BaseTree, read: ReadFile, path: str, entries: list) -
             existing = read(path).decode()
         except UnicodeDecodeError:
             raise PlanError("invalid_settings", f"{path} is not UTF-8 text.") from None
-    file = RenderedFile(path, merge_hooks(existing, entries).encode())
+    merge = merge_named_hooks if path == SETTINGS_PATHS["antigravity"] else merge_hooks
+    file = RenderedFile(path, merge(existing, entries).encode())
     return _change(base, read, file, _generated_status(base, file))
 
 

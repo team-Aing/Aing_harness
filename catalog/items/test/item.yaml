@@ -2,7 +2,7 @@ id: test
 kind: skill
 version: 0.1.0
 area: testing
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 변경에 맞는 범위의 테스트를 골라 실행하고 실패 원인을 설명합니다.
 scope: repo
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

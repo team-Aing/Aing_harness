@@ -2,7 +2,7 @@ id: java-spring-arch
 kind: skill
 version: 0.1.0
 area: jvm
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: Java Spring 코드의 계층, 트랜잭션, JPA 조회 문제를 점검합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

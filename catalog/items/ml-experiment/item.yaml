@@ -2,7 +2,7 @@ id: ml-experiment
 kind: rule
 version: 0.1.0
 area: training
-platforms: [claude]
+platforms: [claude, antigravity]
 summary: 실험마다 설정과 시드를 기록하고 테스트 세트로 튜닝하지 않게 합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

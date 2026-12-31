@@ -2,7 +2,7 @@ id: rust-patterns
 kind: skill
 version: 0.1.0
 area: rust
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: Rust의 소유권, 오류 처리, 비동기, unsafe 사용을 점검하며 작성합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

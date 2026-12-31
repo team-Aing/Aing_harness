@@ -5,7 +5,9 @@ from aing_catalog.models import Catalog, HookTrigger, Item
 from aing_pr_engine.models import BaseFile, BaseTree, SelectedItem, Selection
 
 
-def _item(item_id, kind, files, platforms=("claude", "codex"), scope="repo", **extra):
+def _item(
+    item_id, kind, files, platforms=("claude", "codex", "antigravity"), scope="repo", **extra
+):
     return Item(
         id=item_id,
         kind=kind,
@@ -27,12 +29,21 @@ ITEMS = (
         scope="unit",
         shared=("style.md",),
     ),
-    _item("helper", "agent", {"claude/agent.md": "agent\n", "codex/agent.toml": 'a = "b"\n'}),
+    _item(
+        "helper",
+        "agent",
+        {
+            "claude/agent.md": (
+                "---\nname: helper\ndescription: Use it.\ntools: Read, Bash\n---\nagent\n"
+            ),
+            "codex/agent.toml": 'a = "b"\n',
+        },
+    ),
     _item(
         "paths",
         "rule",
-        {"claude/rule.md": "---\npaths: {{paths}}\n---\n"},
-        platforms=("claude",),
+        {"claude/rule.md": "---\npaths: {{paths}}\n---\n# Paths\n"},
+        platforms=("claude", "antigravity"),
         scope="unit",
     ),
     _item(
@@ -79,7 +90,11 @@ def repo():
 
 @pytest.fixture
 def catalog():
-    return Catalog("1.0.0", {item.id: item for item in ITEMS}, shared={"style.md": "style\n"})
+    return Catalog(
+        "1.0.0",
+        {item.id: item for item in ITEMS},
+        shared={"style.md": "style\n", "antigravity.mjs": "run\n"},
+    )
 
 
 @pytest.fixture

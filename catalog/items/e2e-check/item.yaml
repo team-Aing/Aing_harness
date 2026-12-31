@@ -2,7 +2,7 @@ id: e2e-check
 kind: skill
 version: 0.1.0
 area: web
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 주요 사용자 흐름을 실제 브라우저에서 확인하고 증거를 남깁니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

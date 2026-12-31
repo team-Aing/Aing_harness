@@ -2,7 +2,7 @@ id: docker
 kind: skill
 version: 0.1.0
 area: workflow
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: Dockerfile과 compose 파일을 작성하거나 고치고 빌드와 실행으로 확인합니다.
 scope: repo
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

@@ -2,7 +2,7 @@ id: model-release
 kind: skill
 version: 0.1.0
 area: deployment
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 모델 카드, 라이선스, 비밀 정보를 확인한 뒤 모델 공개를 준비합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null
