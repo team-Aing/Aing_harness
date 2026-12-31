@@ -2,7 +2,7 @@ id: security-checklist
 kind: skill
 version: 0.1.0
 area: workflow
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 병합 전에 변경분의 비밀 노출, 주입, 권한 누락 등을 근거와 함께 점검합니다.
 scope: repo
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

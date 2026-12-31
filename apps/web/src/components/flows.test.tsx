@@ -171,11 +171,11 @@ describe("workbench", () => {
     group.getByText("0/1");
   });
 
-  it("sends only the chosen tool and goes back to both", async () => {
+  it("sends only the chosen tool and goes back to all", async () => {
     const { calls, click } = await start();
     const chosen = () =>
       (screen.getAllByRole("radio") as HTMLInputElement[]).map((radio) => radio.checked);
-    expect(chosen()).toEqual([true, false, false]);
+    expect(chosen()).toEqual([true, false, false, false]);
     await click("Codex", "radio");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
@@ -184,7 +184,7 @@ describe("workbench", () => {
     await click("모두 사용", "radio");
     await click("변경 파일 미리보기");
     await vi.waitFor(() =>
-      expect(calls.at(-1)?.body).toMatchObject({ platforms: ["claude", "codex"] }),
+      expect(calls.at(-1)?.body).toMatchObject({ platforms: ["claude", "codex", "antigravity"] }),
     );
   });
 

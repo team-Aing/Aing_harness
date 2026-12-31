@@ -2,7 +2,7 @@ id: pytorch-training
 kind: skill
 version: 0.1.0
 area: training
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: PyTorch 학습 루프, 체크포인트, 학습 재개를 점검하며 작성합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

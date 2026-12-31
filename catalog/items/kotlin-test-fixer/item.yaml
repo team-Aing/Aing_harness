@@ -2,7 +2,7 @@ id: kotlin-test-fixer
 kind: agent
 version: 0.1.0
 area: jvm
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 실패한 Kotlin 테스트의 원인을 가려내고 테스트가 틀린 경우만 고칩니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

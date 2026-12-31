@@ -8,7 +8,7 @@ from .models import PlanError
 
 MANIFEST_PATH = ".harness.json"
 SCHEMA = 1
-_PLATFORMS = ("claude", "codex")
+_PLATFORMS = ("claude", "codex", "antigravity")
 
 
 @dataclass(frozen=True)

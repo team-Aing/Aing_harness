@@ -2,7 +2,7 @@ id: dataset-check
 kind: skill
 version: 0.1.0
 area: data
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 학습 전에 데이터의 손상, 라벨 오류, 중복, 불균형을 세어 보고합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

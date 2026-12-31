@@ -2,7 +2,7 @@ id: resolve-reviews
 kind: skill
 version: 0.1.0
 area: workflow
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: PR 리뷰 의견을 코드로 검증해 수정하거나 근거를 들어 답합니다.
 scope: repo
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

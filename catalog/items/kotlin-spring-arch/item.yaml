@@ -2,7 +2,7 @@ id: kotlin-spring-arch
 kind: skill
 version: 0.1.0
 area: jvm
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: Kotlin Spring에서 생기는 플러그인, null, 애노테이션 함정을 점검합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

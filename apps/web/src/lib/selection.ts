@@ -2,7 +2,7 @@ import type { CatalogItem, Choice, Platform, PreviewRequest, Recommendation } fr
 
 // Section key of repository-wide items. Unit paths are never empty.
 export const REPO_SECTION = "";
-export const PLATFORMS: Platform[] = ["claude", "codex"];
+export const PLATFORMS: Platform[] = ["claude", "codex", "antigravity"];
 
 // Item id to the sections it is selected in.
 export type Selection = Record<string, string[]>;

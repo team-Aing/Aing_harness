@@ -244,3 +244,7 @@ def test_broken_json_and_wrong_method(client):
     assert_error(client.post("/analyze", content="{", headers=headers), 400, "invalid_request")
     assert_error(client.get("/analyze"), 405, "method_not_allowed")
     assert_error(client.get("/nowhere"), 404, "not_found")
+
+
+def test_preview_accepts_every_platform(client):
+    preview(client, platforms=["claude", "codex", "antigravity"])

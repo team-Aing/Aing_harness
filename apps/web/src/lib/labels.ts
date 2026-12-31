@@ -3,6 +3,7 @@ import type { FileStatus, Kind, Level, Platform } from "./types";
 export const PLATFORM_LABEL: Record<Platform, string> = {
   claude: "Claude Code",
   codex: "Codex",
+  antigravity: "Antigravity",
 };
 
 export const KIND_LABEL: Record<Kind, string> = {

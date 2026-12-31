@@ -2,7 +2,7 @@ id: model-eval
 kind: skill
 version: 0.1.0
 area: evaluation
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 기준 모델, 클래스별 지표, 오류 분석을 담은 평가 보고를 만듭니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

@@ -2,7 +2,7 @@ id: rust-testing
 kind: skill
 version: 0.1.0
 area: rust
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: Rust 단위, 통합, 문서 테스트를 작성하고 정확히 골라 실행합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

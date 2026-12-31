@@ -136,7 +136,7 @@ def hook_trigger(item_id):
 
 
 def test_catalog_version():
-    assert load_yaml(CATALOG / "catalog.yaml") == {"version": "0.2.0"}
+    assert load_yaml(CATALOG / "catalog.yaml") == {"version": "0.3.0"}
 
 
 @pytest.mark.parametrize("item_id", PRESENT)
@@ -145,11 +145,13 @@ def test_item_metadata(item_id):
     item = load_yaml(ITEMS / item_id / "item.yaml")
     assert (item["id"], item["kind"], item["scope"], item["area"]) == (item_id, kind, scope, area)
     assert item["version"] == "0.1.0"
-    assert item["platforms"] == (["claude"] if kind == "rule" else ["claude", "codex"])
+    assert item["platforms"] == (
+        ["claude", "antigravity"] if kind == "rule" else ["claude", "codex", "antigravity"]
+    )
     assert re.search("[가-힣]", item["summary"]) and len(item["summary"]) <= 70
     assert item["conflicts"] == []
     # Set only after a person has used the item in that tool.
-    assert item["verified_with"] == {"claude_code": None, "codex": None}
+    assert item["verified_with"] == {"claude_code": None, "codex": None, "antigravity": None}
     assert item["requires"] == requirements(names)
     trigger, shared = hook_trigger(item_id) if kind == "hook" else (None, [])
     assert item.get("hook") == trigger

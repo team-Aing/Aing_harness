@@ -1,6 +1,6 @@
 // The HTTP contract with apps/api. Change both sides together.
 
-export type Platform = "claude" | "codex";
+export type Platform = "claude" | "codex" | "antigravity";
 export type Kind = "skill" | "agent" | "hook" | "rule";
 export type Level = "strong" | "possible" | "not_applicable";
 export type FileStatus = "added" | "updated" | "unchanged" | "conflict" | "kept";

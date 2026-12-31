@@ -2,7 +2,7 @@ id: python-patterns
 kind: skill
 version: 0.1.0
 area: python
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 프로젝트의 Python 버전과 도구에 맞춰 코드를 작성하고 검토합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

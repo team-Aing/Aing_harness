@@ -30,7 +30,7 @@ class PreviewBody(Body):
     owner: Name
     repo: Name
     base_branch: Branch
-    platforms: list[Platform] = Field(max_length=2)
+    platforms: list[Platform] = Field(max_length=3)
     items: list[ItemBody] = Field(max_length=200)
     conflict_choices: dict[Path, Choice] = Field(default_factory=dict, max_length=500)
 
