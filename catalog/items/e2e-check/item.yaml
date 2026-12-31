@@ -1,0 +1,17 @@
+id: e2e-check
+kind: skill
+version: 0.1.0
+area: web
+platforms: [claude, codex]
+summary: 주요 사용자 흐름을 실제 브라우저에서 확인하고 증거를 남깁니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: [react, nextjs]
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

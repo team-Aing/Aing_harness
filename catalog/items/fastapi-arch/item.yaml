@@ -1,0 +1,17 @@
+id: fastapi-arch
+kind: skill
+version: 0.1.0
+area: python
+platforms: [claude, codex]
+summary: FastAPI의 라우터, 의존성, 모델, 비동기와 트랜잭션 함정을 점검합니다.
+scope: unit
+requires:
+  all_stacks: [fastapi]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

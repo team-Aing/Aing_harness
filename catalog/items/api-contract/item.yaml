@@ -1,0 +1,17 @@
+id: api-contract
+kind: skill
+version: 0.1.0
+area: web
+platforms: [claude, codex]
+summary: 서버 스키마와 프런트엔드 타입이 어긋난 곳을 표로 보여줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: [react, nextjs]
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null
