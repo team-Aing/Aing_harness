@@ -25,7 +25,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--ground);
-  color: var(--accent-hover);
+  color: var(--accent-text);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;

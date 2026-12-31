@@ -7,11 +7,11 @@
   border-radius: 20px;
   background: var(--ground);
   color: var(--ink);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 18%);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 50%);
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 35%);
+  background: rgb(0 0 0 / 60%);
 }
 
 .head {
@@ -83,7 +83,7 @@
 
 .owners button[aria-pressed="true"] {
   background: var(--accent-tint);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -120,7 +120,7 @@
 }
 
 .install a {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 @media (max-width: 640px) {

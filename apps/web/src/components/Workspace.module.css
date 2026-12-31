@@ -20,7 +20,7 @@
 .field {
   display: grid;
   gap: 8px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 13px;
   font-weight: 700;
 }
@@ -71,7 +71,7 @@
 .repo .change {
   flex: none;
   margin-left: auto;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 14px;
   font-weight: 600;
 }

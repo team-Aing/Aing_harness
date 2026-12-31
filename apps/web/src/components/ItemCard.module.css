@@ -11,7 +11,7 @@
 
 .card[data-on="true"] {
   border-color: var(--accent);
-  background: #f1f4ff;
+  background: #181d30;
 }
 
 .pick {
@@ -42,7 +42,7 @@
 .badge {
   padding: 0 8px;
   border-radius: 999px;
-  background: #e9ecf2;
+  background: var(--raised);
   color: var(--sub);
   font-size: 11px;
   font-weight: 600;
@@ -51,7 +51,7 @@
 
 .badge[data-platform="claude"] {
   background: var(--accent-tint);
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .summary {
@@ -121,7 +121,7 @@
 }
 
 .fit[data-level="strong"] {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 

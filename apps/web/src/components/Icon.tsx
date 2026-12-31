@@ -33,7 +33,7 @@ export function Logo() {
     <span className={styles.logo}>
       <svg width="26" height="26" viewBox="60 60 280 290" aria-hidden="true">
         <path d="M200 109l83 194" stroke="#8a55f5" strokeWidth="42" strokeLinecap="round" />
-        <path d="M200 109l-83 194" stroke="#1f4fff" strokeWidth="42" strokeLinecap="round" />
+        <path d="M200 109l-83 194" stroke="#3B62F6" strokeWidth="42" strokeLinecap="round" />
         <circle cx="200" cy="248" r="18" fill="#3cc3ff" />
       </svg>
       aing harness
