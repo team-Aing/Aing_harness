@@ -3,8 +3,8 @@
   max-width: none;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--edge);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
   background: var(--ground);
   color: var(--ink);
   box-shadow: 0 16px 48px rgb(0 0 0 / 18%);
@@ -28,7 +28,7 @@
 .search[type="search"] {
   display: block;
   width: calc(100% - 40px);
-  height: 40px;
+  height: 46px;
   margin: 0 20px 16px;
 }
 
@@ -58,7 +58,7 @@
   min-height: 38px;
   padding: 6px 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 12px;
   background: none;
   text-align: left;
   cursor: pointer;

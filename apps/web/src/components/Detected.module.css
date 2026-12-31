@@ -1,38 +1,33 @@
-.actions {
+.head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-top: 16px;
-}
-
-.units {
-  margin-top: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
 }
 
 .units li {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px 0;
-}
-
-.units li + li {
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
   border-top: 1px solid var(--line);
 }
 
-.units details {
-  flex-basis: 100%;
+.units li:last-child {
+  padding-bottom: 0;
 }
 
 .folder {
-  display: flex;
-  flex-basis: 100%;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  min-width: 150px;
   font-weight: 600;
 }
 
 .folder svg {
-  color: var(--sub);
+  color: var(--accent);
 }

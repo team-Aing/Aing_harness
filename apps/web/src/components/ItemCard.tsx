@@ -42,9 +42,11 @@ export function ItemCard({
         />
         <span className={styles.name}>
           <strong>{item.id}</strong>{" "}
-          {item.platforms.length === 1 && (
-            <span className={styles.only}>{PLATFORM_LABEL[item.platforms[0]]} 전용</span>
-          )}
+          {item.platforms.map((platform) => (
+            <span key={platform} className={styles.badge} data-platform={platform}>
+              {PLATFORM_LABEL[platform]}
+            </span>
+          ))}
         </span>
         <span className={styles.summary}>{item.summary}</span>
       </label>
@@ -76,7 +78,7 @@ export function ItemCard({
         </details>
       )}
       {rec && (
-        <div className={styles.foot} data-wide={!fits}>
+        <div className={styles.foot}>
           <span className={styles.fit} data-level={rec.level}>
             {FIT_LABEL[rec.level]}
           </span>

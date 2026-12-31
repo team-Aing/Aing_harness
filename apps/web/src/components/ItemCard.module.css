@@ -1,41 +1,67 @@
 .card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 24px;
-  padding: 12px 8px;
-  border-bottom: 1px solid var(--line);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--fill);
 }
 
 .card:hover {
-  background: var(--fill);
+  border-color: var(--edge);
+}
+
+.card[data-on="true"] {
+  border-color: var(--accent);
+  background: #f1f4ff;
 }
 
 .pick {
   display: grid;
-  grid-template-columns: 16px 200px minmax(0, 1fr);
-  gap: 4px 14px;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 3px 12px;
   cursor: pointer;
 }
 
 .pick input {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .name {
-  overflow-wrap: anywhere;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  line-height: 20px;
 }
 
 .name strong {
+  margin-right: 2px;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.only {
-  display: block;
+.badge {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #e9ecf2;
   color: var(--sub);
-  font-size: 13px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 19px;
 }
 
-.card[data-fits="false"]:not([data-on="true"]) .pick {
+.badge[data-platform="claude"] {
+  background: var(--accent-tint);
+  color: var(--accent-hover);
+}
+
+.summary {
+  grid-column: 2;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.card[data-fits="false"]:not([data-on="true"]) .name strong {
   color: var(--sub);
 }
 
@@ -43,19 +69,13 @@
   cursor: default;
 }
 
-.pick input:disabled {
-  cursor: default;
-}
-
 /* Everything below the label lines up with the summary. */
 .warning,
 .folders,
 .clash,
-.foot[data-wide="true"],
-.foot:has([open]) {
-  grid-column: 1 / -1;
-  margin: 4px 0 0 244px;
-  font-size: 14px;
+.foot {
+  margin: 6px 0 0 28px;
+  font-size: 13px;
 }
 
 .warning {
@@ -93,13 +113,7 @@
 .foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
-  font-size: 14px;
-}
-
-/* Next to the summary, above anything below the label. */
-.foot:not([data-wide="true"], :has([open])) {
-  grid-area: 1 / 2;
+  gap: 2px 12px;
 }
 
 .fit {
@@ -107,13 +121,13 @@
 }
 
 .fit[data-level="strong"] {
-  color: var(--added);
-  font-weight: 500;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .evidence {
   color: var(--sub);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .evidence[open] {
@@ -129,25 +143,4 @@
 .evidence strong {
   color: var(--ink);
   font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .foot.foot {
-    grid-area: auto / 1 / auto / -1;
-    margin: 4px 0 0 30px;
-  }
-
-  .pick {
-    grid-template-columns: 16px minmax(0, 1fr);
-  }
-
-  .summary {
-    grid-column: 2;
-  }
-
-  .warning,
-  .folders,
-  .clash {
-    margin-left: 30px;
-  }
 }

@@ -32,7 +32,7 @@ export function KindSection({
         {onToggleAll && (
           <button
             type="button"
-            className="link"
+            className="button"
             aria-label={`${KIND_LABEL[kind]} ${action}`}
             onClick={onToggleAll}
           >
@@ -40,7 +40,7 @@ export function KindSection({
           </button>
         )}
       </div>
-      <ul>{children}</ul>
+      <ul className={styles.items}>{children}</ul>
     </section>
   );
 }

@@ -21,7 +21,23 @@ export function Detected({
 
   return (
     <section className="panel" aria-labelledby="detected">
-      <h2 id="detected">이 저장소에서 찾은 환경</h2>
+      <div className={styles.head}>
+        <div>
+          <h2 id="detected">이 저장소에서 찾은 환경</h2>
+          <p className="muted">확실히 맞는 항목은 미리 골라 뒀어요. 자유롭게 바꿔도 돼요.</p>
+        </div>
+        <div className="row">
+          <button type="button" className="button" onClick={() => onSelection(strong)}>
+            확실한 항목만 {Object.keys(strong).length}개
+          </button>
+          <button type="button" className="button" onClick={() => onSelection(matching)}>
+            맞는 항목 모두 {Object.keys(matching).length}개
+          </button>
+          <button type="button" className="link" onClick={() => onSelection({})}>
+            모두 해제
+          </button>
+        </div>
+      </div>
       {analysis.partial && (
         <p className="notice">일부만 확인했어요. 확인하지 못한 파일이 있을 수 있어요.</p>
       )}
@@ -51,17 +67,6 @@ export function Detected({
           </li>
         ))}
       </ul>
-      <div className={styles.actions}>
-        <button type="button" className="button" onClick={() => onSelection(strong)}>
-          확실한 항목만 {Object.keys(strong).length}개
-        </button>
-        <button type="button" className="button" onClick={() => onSelection(matching)}>
-          맞는 항목 모두 {Object.keys(matching).length}개
-        </button>
-        <button type="button" className="link" onClick={() => onSelection({})}>
-          모두 해제
-        </button>
-      </div>
     </section>
   );
 }

@@ -1,67 +1,32 @@
-/* What the repository has on the left, what can be added on the right. */
-.columns {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  align-items: start;
-  gap: 0 48px;
-  border-top: 1px solid var(--line);
-}
-
-.columns[hidden] {
-  display: none;
-}
-
-.side {
-  position: sticky;
-  top: var(--header);
-  max-height: calc(100vh - var(--header) - 68px);
-  overflow-y: auto;
-}
-
-.side > section:first-child {
-  border-top: 0;
-}
-
 .toolbar {
-  padding: 20px 0 4px;
+  margin-bottom: 24px;
 }
 
 .kind {
-  margin-top: 20px;
-}
-
-.kind + .kind {
-  margin-top: 40px;
+  margin-bottom: 32px;
 }
 
 .head {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  border-bottom: 1px solid var(--ink);
-}
-
-.head h2 {
-  font-size: 17px;
 }
 
 .head button {
+  min-height: 32px;
   margin-left: auto;
+  font-size: 13px;
 }
 
 .tally {
   color: var(--sub);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 960px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .side {
-    position: static;
-    max-height: none;
-  }
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
 }

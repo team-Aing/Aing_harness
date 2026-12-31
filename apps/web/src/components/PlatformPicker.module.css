@@ -1,13 +1,21 @@
 .picker {
-  display: flex;
-  gap: 24px;
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--fill);
 }
 
 .picker label {
   position: relative;
-  padding: 6px 0;
-  border-bottom: 2px solid transparent;
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 0 20px;
+  border-radius: 999px;
   color: var(--sub);
+  font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -17,9 +25,8 @@
 }
 
 .picker label:has(:checked) {
-  border-color: var(--accent);
-  color: var(--ink);
-  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
 }
 
 .picker label:has(:focus-visible) {

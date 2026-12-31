@@ -1,38 +1,40 @@
-/* The bottom space keeps the last content clear of the bottom bar. */
+/* The bottom space keeps the last content clear of the floating bar. */
 .page {
-  max-width: calc(1200px + 48px);
+  max-width: calc(1240px + 48px);
   margin: 0 auto;
-  padding: 32px 24px 140px;
+  padding: 40px 24px 140px;
 }
 
 .lead {
-  margin: 6px 0 24px;
+  margin: 14px 0 40px;
   color: var(--sub);
 }
 
 .target {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 16px 24px;
-  margin-top: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+  margin-top: 24px;
 }
 
 .field {
   display: grid;
-  gap: 6px;
-  color: var(--sub);
-  font-size: 14px;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .repo,
 .field input[type="text"] {
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--edge);
-  border-radius: 6px;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
   background: var(--ground);
   color: var(--ink);
   font-size: 15px;
+  font-weight: 400;
 }
 
 .field input[type="text"] {
@@ -40,19 +42,20 @@
 }
 
 .field button[type="submit"] {
-  min-height: 40px;
+  min-height: 46px;
+  color: var(--ink);
 }
 
 .repo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   cursor: pointer;
 }
 
 .repo:hover {
-  border-color: var(--ink);
+  border-color: var(--accent);
 }
 
 .repo svg {
@@ -70,10 +73,15 @@
   margin-left: auto;
   color: var(--accent);
   font-size: 14px;
+  font-weight: 600;
 }
 
 @media (max-width: 640px) {
   .page {
-    padding: 24px 16px 150px;
+    padding: 28px 16px 140px;
+  }
+
+  .lead {
+    margin-bottom: 28px;
   }
 }

@@ -269,7 +269,7 @@ tests/
 
 ## 8. API
 
-All endpoints except sign-in and the callback require a session.
+All endpoints except sign-in, the callback, and the catalog require a session.
 
 | Endpoint | Purpose |
 | --- | --- |

@@ -21,7 +21,7 @@ POSTS = [
     ("/preview", SELECT),
     ("/pr", SELECT | {"base_sha": "a", "preview_digest": "b"}),
 ]
-PROTECTED = [("GET", path, None) for path in ("/me", "/repos", "/catalog")] + [
+PROTECTED = [("GET", path, None) for path in ("/me", "/repos")] + [
     ("POST", path, body) for path, body in POSTS
 ]
 
@@ -144,3 +144,8 @@ def test_github_401_clears_the_session(client, github):
     github.failure = GitHubError(401, "expired")
     assert_error(client.get("/repos"), 401, "unauthorized")
     assert "aing_session" not in client.cookies
+
+
+def test_catalog_is_public(client):
+    client.cookies.clear()
+    assert client.get("/catalog").status_code == 200

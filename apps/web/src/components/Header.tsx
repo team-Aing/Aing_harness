@@ -27,12 +27,14 @@ export function Header({ login }: { login?: string }) {
         <Link href="/" className={styles.home}>
           <Logo />
         </Link>
-        <div className="row">
-          {login && <span className={styles.login}>{login}</span>}
-          <button type="button" className="link" onClick={signOut}>
-            로그아웃
-          </button>
-        </div>
+        {login && (
+          <div className="row">
+            <span className={styles.login}>{login}</span>
+            <button type="button" className="link" onClick={signOut}>
+              로그아웃
+            </button>
+          </div>
+        )}
       </header>
       {error && <ErrorNotice error={error} onRetry={signOut} />}
     </>
