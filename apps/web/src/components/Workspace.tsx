@@ -46,7 +46,7 @@ export function Workspace({
     <>
       <Header login={login} />
       <main className={styles.page}>
-        <h1>AI 하네스 보내기</h1>
+        <h1>AI Harness</h1>
         <p className={styles.lead}>폴더마다 맞는 스킬, 에이전트, 훅을 골라 PR 하나로 보내요.</p>
         {notice && (
           <p className="notice error" role="alert">
