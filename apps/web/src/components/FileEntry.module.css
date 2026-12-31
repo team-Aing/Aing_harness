@@ -6,17 +6,16 @@
   border: 0;
   background: none;
   color: var(--sub);
-  font-weight: 600;
   cursor: pointer;
 }
 
 .back:hover:not(:disabled) {
-  color: var(--glow);
+  color: var(--accent-text);
 }
 
 .heading {
   margin-top: 16px;
-  font-size: 34px;
+  font-size: 22px;
 }
 
 .target {
@@ -25,46 +24,36 @@
 }
 
 .done {
-  font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .group {
-  --tone: #d2d2d7;
-  --tone-tint: var(--raised);
+  --tone: var(--sub);
   margin-top: 28px;
 }
 
 .group[data-status="conflict"] {
   --tone: var(--removed);
-  --tone-tint: var(--removed-tint);
 }
 
 .group[data-status="added"] {
   --tone: var(--added);
-  --tone-tint: var(--added-tint);
 }
 
 .group[data-status="updated"] {
   --tone: var(--amber);
-  --tone-tint: var(--amber-tint);
 }
 
 .status {
-  display: inline-block;
-  margin-right: 4px;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: var(--tone-tint);
   color: var(--tone);
 }
 
 .file {
   overflow: hidden;
   margin-top: 10px;
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
-  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--fill);
 }
 
 .group[data-status="conflict"] .file {
@@ -72,11 +61,11 @@
 }
 
 .file summary {
-  padding: 13px 16px;
+  padding: 14px 18px;
 }
 
 .file summary:hover {
-  background: rgb(255 255 255 / 4%);
+  background: var(--fill);
 }
 
 .file summary code {
@@ -108,6 +97,7 @@
 .diff {
   overflow: auto;
   max-height: 520px;
+  background: var(--ground);
   margin: 0;
   border-top: 1px solid var(--line);
   font-family: var(--mono);
@@ -131,7 +121,7 @@
   position: absolute;
   top: 0;
   width: 40px;
-  color: #8e8e93;
+  color: var(--sub);
   text-align: right;
 }
 
@@ -154,8 +144,8 @@
 }
 
 .line[data-kind="meta"] {
-  background: var(--glow-tint);
-  color: #9ccfff;
+  background: var(--fill);
+  color: var(--sub);
 }
 
 .choices {
@@ -176,15 +166,15 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 0 14px;
   border: 1px solid var(--edge);
   border-radius: 999px;
-  font-weight: 600;
+  background: var(--ground);
   cursor: pointer;
 }
 
 .choice:has(:checked) {
-  border-color: var(--glow);
-  background: var(--glow-tint);
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }

@@ -1,7 +1,7 @@
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
@@ -9,8 +9,8 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 8px;
+  margin-top: 18px;
 }
 
 .chips li {
@@ -20,27 +20,23 @@
 }
 
 .preset {
-  min-height: 40px;
-  padding: 0 18px;
-  border: 1px solid var(--hairline);
+  min-height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgb(255 255 255 / 6%);
-  font-size: 15px;
+  background: var(--ground);
+  color: var(--accent-text);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background 200ms,
-    border-color 200ms;
 }
 
 .preset::before {
-  content: "+" / "";
-  margin-right: 7px;
-  color: var(--glow);
+  content: "+ " / "";
 }
 
 .preset:hover:not(:disabled) {
-  border-color: var(--glow);
+  border-color: var(--accent);
 }
 
 .preset[aria-pressed="true"] {
@@ -50,17 +46,12 @@
 }
 
 .preset[aria-pressed="true"]::before {
-  content: "✓" / "";
-  color: inherit;
-}
-
-.preset:disabled {
-  color: var(--sub);
+  content: none;
 }
 
 .message {
   margin-top: 14px;
-  color: var(--glow);
+  color: var(--sub);
   font-size: 14px;
 }
 
@@ -72,8 +63,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .save label {
@@ -86,5 +77,5 @@
 .save input {
   width: 240px;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
 }

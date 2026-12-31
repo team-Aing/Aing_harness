@@ -27,6 +27,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 const added: PreviewResponse["files"][number] = {
@@ -330,12 +331,31 @@ describe("workbench", () => {
 });
 
 describe("home", () => {
-  it("shows the sign-in view with the error", async () => {
-    mockApi({ "/api/me": () => failure(401, "unauthorized") });
+  it("shows the catalog without signing in and connects GitHub to pick a repository", async () => {
+    mockApi({
+      "/api/me": () => failure(401, "unauthorized"),
+      "/api/catalog": () => [200, catalog],
+    });
+    const user = userEvent.setup();
     render(<HomeView />);
-    await screen.findByRole("link", { name: "GitHub로 로그인" });
-    screen.getByText("GitHub 로그인에 실패했어요. 다시 시도해 주세요.");
+    await screen.findByRole("checkbox", { name: /^pytorch-training/ });
+    screen.getByText("GitHub에 연결하지 못했어요. 다시 시도해 주세요.");
+    expect(screen.queryByRole("button", { name: "로그아웃" })).toBeNull();
     expect(goTo).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "저장소 고르기" }));
+    expect(goTo).toHaveBeenCalledWith("/api/auth/github");
+  });
+
+  it("opens the repository list after connecting GitHub", async () => {
+    sessionStorage.setItem("pick-repository", "1");
+    mockApi({
+      "/api/me": () => [200, { login: "octo", avatar_url: "" }],
+      "/api/catalog": () => [200, catalog],
+      "/api/repos": () => [200, { repos: [repo], install_url: "https://example.com" }],
+    });
+    render(<HomeView />);
+    await screen.findByRole("dialog", { name: "저장소 고르기" });
+    expect(sessionStorage.getItem("pick-repository")).toBeNull();
   });
 
   it("shows the catalog first, then picks a repository in the dialog", async () => {

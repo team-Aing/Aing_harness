@@ -1,6 +1,5 @@
 import { needsNewPreview, type Preview } from "@/lib/usePreview";
 import type { CatalogItem, Repo } from "@/lib/types";
-import { KindTile } from "./Icon";
 import styles from "./ActionBar.module.css";
 
 function blockedReason(preview: Preview, readOnly: boolean): string | null {
@@ -67,11 +66,6 @@ export function ActionBar({
 
   return (
     <aside className={styles.dock} aria-label="PR에 담을 항목">
-      <span className={styles.tiles} aria-hidden="true">
-        {items.slice(0, 5).map((item) => (
-          <KindTile key={item.id} kind={item.kind} />
-        ))}
-      </span>
       <div className={styles.text}>
         <p role="status">
           <strong>{count}개</strong> 항목을 골랐어요

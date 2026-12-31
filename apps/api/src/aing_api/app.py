@@ -64,7 +64,7 @@ def create_app(
             "install_url": f"https://github.com/apps/{settings.github_app_slug}/installations/new",
         }
 
-    @app.get("/catalog", dependencies=[Depends(current_session)])
+    @app.get("/catalog")
     def show_catalog() -> dict[str, object]:
         fields = ("id", "kind", "version", "area", "platforms", "summary", "scope", "conflicts")
         return {

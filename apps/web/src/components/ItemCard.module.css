@@ -1,104 +1,100 @@
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--hairline);
-  border-radius: 24px;
-  background: var(--glass);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--fill);
   transition:
-    background 200ms,
-    border-color 200ms;
+    background 150ms,
+    border-color 150ms;
 }
 
 .card:hover {
   border-color: var(--edge);
 }
 
-.card[data-on="true"] {
-  border-color: var(--glow);
-  background: rgb(0 113 227 / 20%);
+.card[data-on="true"],
+.card[data-on="true"]:hover {
+  border-color: #35457e;
+  background: #171b2a;
 }
 
 .pick {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 12px;
-  padding: 22px 22px 14px;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 5px 12px;
   cursor: pointer;
 }
 
 .pick input {
-  display: grid;
-  place-items: center;
-  align-self: start;
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid #6e6e73;
-  border-radius: 50%;
-  appearance: none;
-  cursor: pointer;
-}
-
-.pick input:checked {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-.pick input:checked::after {
-  content: "";
-  width: 6px;
-  height: 11px;
-  margin-top: -3px;
-  border: solid #fff;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  margin-top: 2px;
 }
 
 .name {
-  display: grid;
-  line-height: 1.4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  line-height: 20px;
 }
 
 .name strong {
-  font-size: 18px;
-  letter-spacing: -0.02em;
+  margin-right: 2px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.badge {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.badge[data-platform="claude"] {
+  background: var(--accent-tint);
+  color: var(--accent-text);
 }
 
 .summary {
-  color: #d2d2d7;
-  grid-column: 1 / -1;
-  min-height: 3.2em;
+  grid-column: 2;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 20px;
 }
 
-.card[data-fits="false"]:not([data-on="true"]) .pick {
-  opacity: 0.6;
+.card[data-fits="false"]:not([data-on="true"]) .name strong {
+  color: var(--sub);
 }
 
 .pick:has(:disabled) {
   cursor: default;
 }
 
-.pick input:disabled {
-  opacity: 0.4;
-  cursor: default;
+/* Everything below the label lines up with the summary. */
+.warning,
+.folders,
+.clash,
+.foot {
+  margin: 6px 0 0 28px;
+  font-size: 13px;
 }
 
 .warning {
-  padding: 0 22px 8px;
   color: var(--amber);
-  font-size: 14px;
 }
 
 .folders {
-  padding: 0 22px 12px;
   color: var(--sub);
-  font-size: 14px;
 }
 
 .folders summary strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .folders div {
@@ -107,53 +103,40 @@
   gap: 8px 16px;
   max-height: 160px;
   overflow-y: auto;
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--ink);
 }
 
 .missing {
   color: var(--sub);
-  font-size: 14px;
 }
 
 .clash {
-  padding: 0 22px 8px;
   color: var(--removed);
   font-weight: 600;
 }
 
+/* Lines up across the cards of a row. */
 .foot {
+  margin-top: auto;
+  padding-top: 10px;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin-top: auto;
-  padding: 0 22px 20px;
+  gap: 2px 12px;
 }
 
 .fit {
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: var(--raised);
-  color: #d2d2d7;
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--sub);
 }
 
 .fit[data-level="strong"] {
-  background: var(--added-tint);
-  color: var(--added);
-}
-
-.fit[data-level="possible"] {
-  background: var(--amber-tint);
-  color: var(--amber);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 .evidence {
   color: var(--sub);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .evidence[open] {
@@ -162,8 +145,8 @@
 
 .evidence ul {
   display: grid;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 4px;
+  margin-top: 6px;
 }
 
 .evidence strong {

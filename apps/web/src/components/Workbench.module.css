@@ -1,34 +1,32 @@
 .toolbar {
-  margin: 40px 0 28px;
+  margin-bottom: 24px;
 }
 
 .kind {
-  margin-bottom: 48px;
+  margin-bottom: 32px;
 }
 
 .head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 40px;
-}
-
-.head h2 {
-  font-size: 22px;
+  gap: 8px;
 }
 
 .head button {
+  min-height: 32px;
   margin-left: auto;
+  font-size: 13px;
 }
 
 .tally {
   color: var(--sub);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
 .items {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
   margin-top: 16px;
 }

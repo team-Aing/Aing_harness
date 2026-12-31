@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { goTo } from "@/lib/navigate";
 import { PLATFORMS } from "@/lib/selection";
 import type {
   AnalyzeRequest,
@@ -19,19 +20,39 @@ import { RepoPicker } from "./RepoPicker";
 import { Workbench } from "./Workbench";
 import styles from "./Workspace.module.css";
 
+// Set while GitHub is being connected, so the repository list opens afterwards.
+const PICK_KEY = "pick-repository";
+
 const fullName = (repo: Repo) => `${repo.owner}/${repo.name}`;
 
-export function Workspace({ login, initialRepo }: { login: string; initialRepo: string | null }) {
+export function Workspace({
+  login,
+  initialRepo,
+  notice,
+}: {
+  // Missing until GitHub is connected.
+  login?: string;
+  initialRepo: string | null;
+  notice?: string;
+}) {
   const setup = useRequest("setup", () =>
-    Promise.all([api<ReposResponse>("/repos"), api<CatalogResponse>("/catalog")]),
+    Promise.all([
+      login ? api<ReposResponse>("/repos") : { repos: [], install_url: "" },
+      api<CatalogResponse>("/catalog"),
+    ]),
   );
 
   return (
     <>
       <Header login={login} />
       <main className={styles.page}>
-        <h1>내 저장소에 맞는 에이전트 설정</h1>
+        <h1>AI Harness</h1>
         <p className={styles.lead}>폴더마다 맞는 스킬, 에이전트, 훅을 골라 PR 하나로 보내요.</p>
+        {notice && (
+          <p className="notice error" role="alert">
+            {notice}
+          </p>
+        )}
         {setup.loading && (
           <p role="status" className="loading">
             저장소와 항목을 불러오는 중이에요.
@@ -39,7 +60,12 @@ export function Workspace({ login, initialRepo }: { login: string; initialRepo: 
         )}
         {setup.error && <ErrorNotice error={setup.error} onRetry={setup.retry} />}
         {setup.data && (
-          <Flow repos={setup.data[0]} catalog={setup.data[1]} initialRepo={initialRepo} />
+          <Flow
+            connected={login !== undefined}
+            repos={setup.data[0]}
+            catalog={setup.data[1]}
+            initialRepo={initialRepo}
+          />
         )}
       </main>
     </>
@@ -47,10 +73,12 @@ export function Workspace({ login, initialRepo }: { login: string; initialRepo: 
 }
 
 function Flow({
+  connected,
   repos,
   catalog,
   initialRepo,
 }: {
+  connected: boolean;
   repos: ReposResponse;
   catalog: CatalogResponse;
   initialRepo: string | null;
@@ -59,7 +87,9 @@ function Flow({
   const [branch, setBranch] = useState(repo?.default_branch ?? "");
   const [draft, setDraft] = useState(branch);
   const [platforms, setPlatforms] = useState<Platform[]>(PLATFORMS);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState(
+    () => connected && sessionStorage.getItem(PICK_KEY) !== null,
+  );
   const [inPreview, setInPreview] = useState(false);
   const target = repo ? `${fullName(repo)}@${branch}` : "";
   const analysis = useRequest(target, async () => {
@@ -68,6 +98,16 @@ function Flow({
     return api<AnalyzeResponse>("/analyze", { body });
   });
   const result = analysis.data ?? null;
+
+  useEffect(() => {
+    if (connected) sessionStorage.removeItem(PICK_KEY);
+  }, [connected]);
+
+  function openPicker() {
+    if (connected) return setPicking(true);
+    sessionStorage.setItem(PICK_KEY, "1");
+    goTo("/api/auth/github");
+  }
 
   function pick(next: Repo) {
     setPicking(false);
@@ -82,7 +122,11 @@ function Flow({
     <>
       <section className="panel" aria-labelledby="target" hidden={inPreview}>
         <h2 id="target">보낼 곳</h2>
-        <p className="muted">저장소를 고르면 바로 분석해서 맞는 항목을 찾아요.</p>
+        <p className="muted">
+          {connected
+            ? "저장소를 고르면 바로 분석해서 맞는 항목을 찾아요."
+            : "저장소를 고를 때 GitHub 계정을 한 번만 연결하면 돼요."}
+        </p>
         <form
           className={styles.target}
           onSubmit={(event) => {
@@ -95,7 +139,7 @@ function Flow({
         >
           <div className={styles.field}>
             저장소
-            <button type="button" className={styles.repo} onClick={() => setPicking(true)}>
+            <button type="button" className={styles.repo} onClick={openPicker}>
               <Icon name="folder" />
               <span>{repo ? fullName(repo) : "저장소를 골라 주세요"}</span>
               <span className={styles.change}>{repo ? "바꾸기" : "고르기"}</span>
@@ -140,7 +184,7 @@ function Flow({
         branchEdited={draft.trim() !== branch}
         inPreview={inPreview}
         onViewChange={setInPreview}
-        onPickRepo={() => setPicking(true)}
+        onPickRepo={openPicker}
       />
       {picking && <RepoPicker {...repos} onPick={pick} onClose={() => setPicking(false)} />}
     </>
