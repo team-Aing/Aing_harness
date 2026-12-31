@@ -1,0 +1,13 @@
+[project]
+name = "aing-pr-engine"
+version = "0.1.0"
+description = "Plan harness file changes without network access."
+requires-python = ">=3.12"
+dependencies = ["aing-catalog"]
+
+[tool.uv.sources]
+aing-catalog = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

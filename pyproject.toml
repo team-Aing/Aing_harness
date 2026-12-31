@@ -2,7 +2,7 @@
 name = "aing-harness"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["aing-analyzer"]
+dependencies = ["aing-analyzer", "aing-api"]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
@@ -11,13 +11,15 @@ dev = ["pytest", "ruff"]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/*", "apps/api"]
 
 [tool.uv.sources]
 aing-analyzer = { workspace = true }
+aing-api = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--import-mode=importlib"
 pythonpath = ["evals/analyzer"]
 
 [tool.ruff]

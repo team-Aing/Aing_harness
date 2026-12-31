@@ -1,0 +1,66 @@
+.tools {
+  display: grid;
+  gap: 28px;
+}
+
+.stack {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.preset {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset::before {
+  content: "+";
+  margin-right: 8px;
+  color: var(--glow);
+  font-weight: 700;
+}
+
+.preset:hover {
+  background: var(--raised);
+}
+
+.custom summary {
+  font-weight: 700;
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-top: 8px;
+}
+
+.saved span {
+  margin-right: auto;
+}
+
+.save,
+.save label {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 1100px) {
+  .tools {
+    gap: 16px;
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+}

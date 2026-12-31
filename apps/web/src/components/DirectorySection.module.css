@@ -1,0 +1,165 @@
+.section {
+  margin-bottom: 48px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.head > svg {
+  color: var(--glow);
+}
+
+.head h2 {
+  margin-right: 4px;
+  font-size: 22px;
+}
+
+.found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.actions {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.card {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: var(--surface);
+  transition:
+    background 200ms,
+    border-color 200ms;
+}
+
+.card:hover {
+  border-color: var(--edge);
+}
+
+.card[data-on="true"] {
+  border-color: var(--glow);
+  background: var(--glow-tint);
+  box-shadow: 0 0 40px rgb(41 151 255 / 14%);
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 22px 14px;
+  cursor: pointer;
+}
+
+.pick input {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #6e6e73;
+  border-radius: 50%;
+  appearance: none;
+  cursor: pointer;
+}
+
+.pick input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.pick input:checked::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.name {
+  display: grid;
+  line-height: 1.4;
+}
+
+.name strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.summary {
+  color: #d2d2d7;
+  grid-column: 1 / -1;
+  min-height: 3.2em;
+}
+
+.clash {
+  padding: 0 22px 8px;
+  color: var(--removed);
+  font-weight: 600;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 0 22px 20px;
+}
+
+.fit {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: #d2d2d7;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fit[data-level="strong"] {
+  background: var(--added-tint);
+  color: var(--added);
+}
+
+.fit[data-level="possible"] {
+  background: var(--amber-tint);
+  color: var(--amber);
+}
+
+.evidence {
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.evidence[open] {
+  flex-basis: 100%;
+}
+
+.evidence ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.evidence strong {
+  color: var(--ink);
+  font-weight: 600;
+}

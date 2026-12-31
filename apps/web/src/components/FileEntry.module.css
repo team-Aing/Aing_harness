@@ -1,0 +1,190 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sub);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back:hover:not(:disabled) {
+  color: var(--glow);
+}
+
+.heading {
+  margin-top: 16px;
+  font-size: 34px;
+}
+
+.target {
+  margin: 6px 0 24px;
+  color: var(--sub);
+}
+
+.done {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.group {
+  --tone: #d2d2d7;
+  --tone-tint: var(--raised);
+  margin-top: 28px;
+}
+
+.group[data-status="conflict"] {
+  --tone: var(--removed);
+  --tone-tint: var(--removed-tint);
+}
+
+.group[data-status="added"] {
+  --tone: var(--added);
+  --tone-tint: var(--added-tint);
+}
+
+.group[data-status="updated"] {
+  --tone: var(--amber);
+  --tone-tint: var(--amber-tint);
+}
+
+.status {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--tone-tint);
+  color: var(--tone);
+}
+
+.file {
+  overflow: hidden;
+  margin-top: 10px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.group[data-status="conflict"] .file {
+  border-color: var(--removed);
+}
+
+.file summary {
+  padding: 13px 16px;
+}
+
+.file summary:hover {
+  background: #1c1c1f;
+}
+
+.file summary code {
+  font-weight: 600;
+}
+
+.counts {
+  float: right;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.added {
+  color: var(--added);
+}
+
+.removed {
+  margin-left: 8px;
+  color: var(--removed);
+}
+
+.unreadable {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+}
+
+.diff {
+  overflow: auto;
+  max-height: 520px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* Both line numbers are generated, so copying a diff leaves them out. */
+.line {
+  position: relative;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 16px 0 104px;
+}
+
+.line::before,
+.line::after {
+  position: absolute;
+  top: 0;
+  width: 40px;
+  color: #8e8e93;
+  text-align: right;
+}
+
+.line::before {
+  content: attr(data-before);
+  left: 0;
+}
+
+.line::after {
+  content: attr(data-after);
+  left: 44px;
+}
+
+.line[data-kind="added"] {
+  background: var(--added-tint);
+}
+
+.line[data-kind="removed"] {
+  background: var(--removed-tint);
+}
+
+.line[data-kind="meta"] {
+  background: var(--glow-tint);
+  color: #9ccfff;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.choices legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  border-color: var(--glow);
+  background: var(--glow-tint);
+}

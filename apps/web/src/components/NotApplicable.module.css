@@ -1,0 +1,27 @@
+.list {
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.list > summary {
+  font-weight: 600;
+}
+
+.list li {
+  display: flex;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.list li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.body {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}

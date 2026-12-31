@@ -1,0 +1,50 @@
+.tile {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tile);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
+  color: #fff;
+}
+
+.tile[data-small="true"] {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+.tile[data-kind="skill"] {
+  --tile: var(--skill);
+}
+
+.tile[data-kind="agent"] {
+  --tile: var(--agent);
+}
+
+.tile[data-kind="hook"] {
+  --tile: var(--hook);
+}
+
+.tile[data-kind="rule"] {
+  --tile: var(--rule);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.plate {
+  fill: #f5f5f7;
+}
+
+.mark {
+  stroke: #000;
+}
