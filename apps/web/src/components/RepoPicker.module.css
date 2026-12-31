@@ -4,7 +4,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--ground);
   color: var(--ink);
   box-shadow: 0 16px 48px rgb(0 0 0 / 50%);

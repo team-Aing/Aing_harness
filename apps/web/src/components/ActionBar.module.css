@@ -10,7 +10,7 @@
   min-height: 74px;
   padding: 12px 24px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 16px;
   background: rgb(30 33 41 / 97%);
   box-shadow: 0 8px 30px rgb(0 0 0 / 45%);
   transform: translateX(-50%);

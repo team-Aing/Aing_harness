@@ -39,7 +39,7 @@ html {
 body {
   margin: 0;
   background:
-    radial-gradient(circle 270px at calc(100% - 60px) 340px, rgb(59 98 246 / 16%), transparent)
+    radial-gradient(circle 270px at calc(100% - 60px) 340px, rgb(59 98 246 / 10%), transparent)
     no-repeat var(--ground);
   color: var(--ink);
   font-family: var(--sans);
@@ -109,7 +109,7 @@ code,
   margin-bottom: 32px;
   padding: 32px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--fill);
 }
 
