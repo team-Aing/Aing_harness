@@ -24,15 +24,7 @@
 
 ## 이렇게 동작해요
 
-```mermaid
-flowchart LR
-  A([저장소 선택]) --> B[폴더별 분석] --> C[근거와 함께 추천] --> D[파일별 미리보기] --> E([PR 하나])
-  style A fill:#17191f,stroke:#434855,color:#ececf1
-  style B fill:#1f2a52,stroke:#3b62f6,color:#ececf1
-  style C fill:#1f2a52,stroke:#3b62f6,color:#ececf1
-  style D fill:#1f2a52,stroke:#3b62f6,color:#ececf1
-  style E fill:#3b62f6,stroke:#3b62f6,color:#ffffff
-```
+저장소를 고르면 폴더별로 분석해 근거와 함께 추천합니다. 바뀔 파일을 하나씩 확인한 뒤 PR 하나로 보냅니다.
 
 <table>
   <tr>
