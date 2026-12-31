@@ -1,0 +1,84 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.preset {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preset::before {
+  content: "+" / "";
+  margin-right: 7px;
+  color: var(--glow);
+}
+
+.preset:hover {
+  border-color: var(--glow);
+}
+
+.message {
+  margin-top: 14px;
+  color: var(--glow);
+  font-size: 14px;
+}
+
+.message:empty {
+  margin: 0;
+}
+
+.custom {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+}
+
+.custom summary {
+  width: fit-content;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  max-width: 480px;
+  margin-top: 10px;
+}
+
+.saved span {
+  margin-right: auto;
+}
+
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.save label {
+  display: grid;
+  gap: 6px;
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.save input {
+  width: 240px;
+  color: var(--ink);
+  font-size: 16px;
+}

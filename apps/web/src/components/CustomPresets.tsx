@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { CustomPreset } from "@/lib/customPresets";
-import styles from "./SelectionTools.module.css";
+import styles from "./PresetPanel.module.css";
 
 export function CustomPresets({
   presets,

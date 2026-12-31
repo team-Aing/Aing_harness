@@ -62,9 +62,9 @@
 .file {
   overflow: hidden;
   margin-top: 10px;
-  border: 1px solid transparent;
-  border-radius: 18px;
-  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--glass);
 }
 
 .group[data-status="conflict"] .file {
@@ -76,7 +76,7 @@
 }
 
 .file summary:hover {
-  background: #1c1c1f;
+  background: rgb(255 255 255 / 4%);
 }
 
 .file summary code {

@@ -20,10 +20,10 @@ import { usePreview } from "@/lib/usePreview";
 import { ActionBar } from "./ActionBar";
 import { DirectorySection, Findings } from "./DirectorySection";
 import { EvidenceList } from "./EvidenceList";
-import { Icon } from "./Icon";
 import { NotApplicable } from "./NotApplicable";
+import { PlatformPicker } from "./PlatformPicker";
+import { PresetPanel } from "./PresetPanel";
 import { PreviewView } from "./PreviewView";
-import { SelectionTools } from "./SelectionTools";
 import styles from "./Workbench.module.css";
 
 export function Workbench({
@@ -54,7 +54,7 @@ export function Workbench({
     catalog.items,
   );
   const preview = usePreview(request);
-  const count = request.items.length;
+  const picked = visible.filter((item) => selection[item.id]);
 
   const sections = [REPO_SECTION, ...analysis.units.map((unit) => unit.path)].map(
     (section, index) => ({
@@ -62,7 +62,7 @@ export function Workbench({
       anchor: `section-${index}`,
       unit: analysis.units.find((unit) => unit.path === section),
       items: sectionItems(section, visible, recs, selection),
-      chosen: visible.filter((item) => isSelected(selection, item.id, section)),
+      chosen: visible.filter((item) => isSelected(selection, item.id, section)).length,
     }),
   );
   const filled = sections.filter(({ items }) => items.length > 0);
@@ -70,40 +70,16 @@ export function Workbench({
   const empty = sections.filter(({ items, unit }) => items.length === 0 && unit);
 
   return (
-    <div className={styles.layout} data-preview={inPreview}>
-      <div className={styles.side} hidden={inPreview}>
-        <nav aria-label="폴더">
-          <h2 className={styles.sideTitle}>폴더</h2>
-          <ul>
-            {sections.map(({ section, anchor, items, chosen }) => (
-              <li key={section} className={styles.folder} data-empty={items.length === 0}>
-                <Icon name="folder" size={17} />
-                {items.length > 0 ? (
-                  <a href={`#${anchor}`}>{sectionName(section)}</a>
-                ) : (
-                  <span>{sectionName(section)}</span>
-                )}
-                {items.length > 0 && (
-                  <span className={styles.tally} data-on={chosen.length > 0}>
-                    {chosen.length}/{items.length}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <SelectionTools
+    <>
+      <div hidden={inPreview}>
+        <PresetPanel
           items={catalog.items}
           visible={visible}
           presets={catalog.presets}
           recs={recs}
-          platforms={platforms}
-          onPlatforms={setPlatforms}
           selection={selection}
           onSelection={setSelection}
         />
-      </div>
-      <div hidden={inPreview}>
         {analysis.partial && (
           <p className="notice">일부만 확인했어요. 확인하지 못한 파일이 있을 수 있어요.</p>
         )}
@@ -117,8 +93,8 @@ export function Workbench({
             </ul>
           </details>
         )}
-        <div className={styles.quick}>
-          <h2>추천 항목</h2>
+        <div className={styles.toolbar}>
+          <PlatformPicker platforms={platforms} onChange={setPlatforms} />
           <div className="row">
             <button
               type="button"
@@ -139,6 +115,22 @@ export function Workbench({
             </button>
           </div>
         </div>
+        {filled.length > 1 && (
+          <nav aria-label="폴더">
+            <ul className={styles.folders}>
+              {filled.map(({ section, anchor, items, chosen }) => (
+                <li key={section}>
+                  <a href={`#${anchor}`}>
+                    {sectionName(section)}
+                    <span data-on={chosen > 0}>
+                      {chosen}/{items.length}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         {filled.map(({ section, anchor, unit, items }) => (
           <DirectorySection
             key={section}
@@ -155,7 +147,7 @@ export function Workbench({
         ))}
         {empty.length > 0 && (
           <section className={styles.empty} aria-label="추천 항목이 없는 폴더">
-            <h3>추천 항목이 없는 폴더</h3>
+            <h2>추천 항목이 없는 폴더</h2>
             <ul>
               {empty.map(({ section, unit }) => (
                 <li key={section}>
@@ -185,8 +177,7 @@ export function Workbench({
         />
       )}
       <ActionBar
-        count={count}
-        chosen={sections.filter(({ chosen }) => chosen.length > 0)}
+        items={picked}
         inPreview={inPreview}
         preview={preview}
         readOnly={!repo.can_write}
@@ -197,6 +188,6 @@ export function Workbench({
           window.scrollTo({ top: 0 });
         }}
       />
-    </div>
+    </>
   );
 }

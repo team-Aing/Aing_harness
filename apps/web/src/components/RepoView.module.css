@@ -1,11 +1,8 @@
+/* The bottom space keeps the last content clear of the floating bar. */
 .page {
-  max-width: 1640px;
+  max-width: calc(1240px + 48px);
   margin: 0 auto;
-  padding: 32px 28px 80px;
-}
-
-.title {
-  margin-bottom: 12px;
+  padding: 56px 24px 160px;
 }
 
 .title span {
@@ -13,38 +10,82 @@
   font-weight: 500;
 }
 
-.branch {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 32px;
+.lead {
+  margin: 14px 0 40px;
+  color: var(--sub);
+  font-size: 19px;
 }
 
-.branch label {
-  display: inline-flex;
-  align-items: center;
+.target {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 18px 16px;
+  margin-top: 24px;
+}
+
+.field {
+  display: grid;
   gap: 8px;
   color: var(--sub);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.branch input {
-  width: 180px;
+.repo,
+.field input[type="text"] {
+  height: 50px;
+  padding: 0 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: rgb(0 0 0 / 45%);
   color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
 }
 
-@media (max-width: 1100px) {
-  .page {
-    padding-bottom: 180px;
-  }
+.field input[type="text"] {
+  flex: 1;
+}
+
+.field button {
+  min-height: 50px;
+}
+
+.repo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.repo svg,
+.repo a {
+  color: var(--glow);
+}
+
+.repo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repo a {
+  flex: none;
+  margin-left: auto;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.repo a:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 640px) {
   .page {
-    padding: 24px 16px 180px;
+    padding: 32px 16px 140px;
   }
 
-  .branch input {
-    width: 130px;
+  .lead {
+    margin-bottom: 28px;
+    font-size: 17px;
   }
 }
