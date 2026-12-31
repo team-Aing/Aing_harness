@@ -1,0 +1,17 @@
+id: api-design
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 기존 API 규칙에 맞춰 HTTP 엔드포인트를 추가하거나 바꾸고 호환성을 확인합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

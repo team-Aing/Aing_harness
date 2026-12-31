@@ -1,0 +1,17 @@
+id: planning
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 크거나 모호한 요청을 코드 작성 전에 승인받을 짧은 명세로 정리합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

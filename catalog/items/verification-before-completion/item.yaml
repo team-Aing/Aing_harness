@@ -1,0 +1,17 @@
+id: verification-before-completion
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 완료나 통과를 말하기 전에 명령으로 확인하고 확인 못 한 것을 알려 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

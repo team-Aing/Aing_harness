@@ -1,0 +1,17 @@
+id: test-quality
+kind: skill
+version: 0.1.0
+area: testing
+platforms: [claude, codex]
+summary: 기존 테스트가 실제 버그를 잡아낼 수 있는지 평가해 근거와 함께 알려 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

@@ -1,0 +1,17 @@
+id: minimal-change
+kind: skill
+version: 0.1.0
+area: workflow
+platforms: [claude, codex]
+summary: 기존 코드를 재사용해 가장 작은 변경으로 작업을 끝냅니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

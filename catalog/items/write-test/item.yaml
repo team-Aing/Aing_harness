@@ -1,0 +1,17 @@
+id: write-test
+kind: skill
+version: 0.1.0
+area: testing
+platforms: [claude, codex]
+summary: 테스트가 없는 기존 코드에 프로젝트 방식대로 실패할 수 있는 테스트를 추가합니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null
