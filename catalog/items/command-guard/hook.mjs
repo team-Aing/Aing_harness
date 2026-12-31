@@ -125,8 +125,9 @@ function deleted(name, args, powershell) {
     }
   }
   if (!recursive || !force) return [];
-  // PowerShell separates a list of paths with commas.
-  return powershell ? targets.flatMap((t) => t.split(",")).filter(Boolean) : targets;
+  if (!powershell) return targets;
+  // PowerShell separates a list of paths with commas, and takes \ for / on every system.
+  return targets.flatMap((t) => (WINDOWS ? t : t.replaceAll("\\", "/")).split(",")).filter(Boolean);
 }
 
 // Git

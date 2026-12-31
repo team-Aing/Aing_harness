@@ -82,7 +82,6 @@ def test_a_longer_script_name_is_not_ours():
         '{"a": 1, "a": 2}',
         '{"a": "\\ud800"}',
         "[" * 100_000,
-        '{"a": ' + "[" * 2_000 + "]" * 2_000 + "}",
     ],
 )
 def test_invalid_settings(existing):
@@ -91,3 +90,14 @@ def test_invalid_settings(existing):
 
     assert error.value.code == "invalid_settings"
     assert "secret" not in str(error.value)
+
+
+def test_deep_nesting_is_merged_or_refused():
+    # How deep Python can read depends on the system.
+    existing = '{"a": ' + "[" * 2_000 + "]" * 2_000 + "}"
+    try:
+        merged = merge_hooks(existing, [GUARD])
+    except PlanError as error:
+        assert error.code == "invalid_settings"
+    else:
+        assert "[" * 2_000 in "".join(merged.split())
