@@ -8,6 +8,7 @@ SKILL = ".claude/skills/review/SKILL.md"
 SHARED = ".claude/shared/style.md"
 SETTINGS = ".claude/settings.json"
 AGENT = ".claude/agents/helper.md"
+AGENT_TEXT = "---\nname: helper\ndescription: Use it.\ntools: Read, Bash\n---\nagent\n"
 EVERYTHING = (("review", "ml"), "helper", ("paths", "ml"), "guard")
 
 
@@ -156,7 +157,7 @@ def test_kept_shared_file_is_not_listed_as_shared(catalog, repo, select):
 
 
 def test_identical_file_is_adopted(catalog, repo, select):
-    repo.add(AGENT, "agent\n")
+    repo.add(AGENT, AGENT_TEXT)
 
     plan = _plan(catalog, repo, select("helper"))
 
@@ -272,9 +273,9 @@ def test_diff(catalog, repo, select):
     diff = next(c.diff for c in _plan(catalog, repo, select("helper")).changes if c.path == AGENT)
 
     assert diff == (
-        f"--- a/{AGENT}\n+++ b/{AGENT}\n@@ -1,2 +1 @@\n"
-        "-one\x0cstill one\n-old\n\\ No newline at end of file\n+agent\n"
-    )
+        f"--- a/{AGENT}\n+++ b/{AGENT}\n@@ -1,2 +1,6 @@\n"
+        "-one\x0cstill one\n-old\n\\ No newline at end of file\n"
+    ) + "".join(f"+{line}\n" for line in AGENT_TEXT.splitlines())
 
 
 def test_diff_of_binary_content_is_empty(catalog, repo, select):
@@ -309,3 +310,21 @@ def test_digest_changes_with_the_plan(catalog, repo, select):
     repo.add(AGENT, "mine\n")
 
     assert _plan(catalog, repo, select("helper")).digest != first
+
+
+def test_antigravity_hooks_are_named_and_keep_the_users_own(catalog, repo, select):
+    mine = {"mine": {"Stop": [{"command": "node x.js"}]}}
+    repo.add(".agents/hooks.json", json.dumps(mine))
+    selection = select("guard", platforms=("antigravity",))
+    plan = build_plan(catalog, repo.tree(), repo.read, selection)
+    repo.apply(plan)
+
+    data = json.loads(repo.read(".agents/hooks.json"))
+    command = "node ./shared/antigravity.mjs guard"
+    handler = {"type": "command", "command": command, "timeout": 600}
+    group = {"matcher": "run_command", "hooks": [handler]}
+    assert data == {**mine, "harness-guard": {"PreToolUse": [group]}}
+    assert repo.read(".agents/shared/antigravity.mjs") == b"run\n"
+
+    again = build_plan(catalog, repo.tree(), repo.read, selection)
+    assert {change.status for change in again.changes} == {"unchanged"}

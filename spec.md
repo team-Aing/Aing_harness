@@ -10,7 +10,7 @@ Audience: the owner first. Members of the Aing club may be added later. There is
 
 **Solution:** Pick a repository, check the recommendations, and receive the setup as one pull request.
 
-aing_harness analyzes a GitHub repository, recommends coding-agent configuration that fits it, and delivers the selected files as a pull request. Configuration means skills, agents, hooks, and rules for Claude Code and Codex.
+aing_harness analyzes a GitHub repository, recommends coding-agent configuration that fits it, and delivers the selected files as a pull request. Configuration means skills, agents, hooks, and rules for Claude Code, Codex, and Antigravity.
 
 It provides everything the School-of-Company harness provides, and adds coverage for AI model development. One repository can receive web rules for `frontend/` and training rules for `ml/`.
 
@@ -67,7 +67,7 @@ It provides everything the School-of-Company harness provides, and adds coverage
 | F-03 | Show detected stacks, tools, and the evidence for each | Base |
 | F-04 | Recommend items with a reason. Warn about items that do not fit, but allow them | Base |
 | F-05 | Offer stackable presets and save custom presets in the browser | Base |
-| F-06 | Filter by Claude Code or Codex, and select or clear a whole group | Base |
+| F-06 | Filter by Claude Code, Codex, or Antigravity, and select or clear a whole group | Base |
 | F-07 | Include hook registrations and shared documents that selected items need | Base |
 | F-08 | Merge into an existing `settings.json` without removing the user's entries | Base |
 | F-09 | Send only files whose content or executable mode differs | Base |
@@ -83,7 +83,7 @@ It provides everything the School-of-Company harness provides, and adds coverage
 
 ## 5. Catalog
 
-There are 72 item types. The 7 rules ship for Claude Code only. The other 65 ship for both platforms, giving 137 catalog entries.
+There are 72 item types. All of them ship for Claude Code and Antigravity. Codex has no equivalent of the 7 rules, so it gets the other 65.
 
 ### 5.1 Base items (55)
 
@@ -135,7 +135,7 @@ id: ultralytics-finetune
 kind: skill            # skill | agent | hook | rule
 version: 1.0.0         # semantic version
 area: training         # groups items in the catalog
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: Fine-tune and evaluate Ultralytics YOLO models.
 scope: unit            # repo | unit
 requires:
@@ -148,6 +148,7 @@ shared: []             # shared documents to include
 verified_with:
   claude_code: null    # version used for the last manual check
   codex: null
+  antigravity: null
 ```
 
 A hook also names when it runs, for example `hook: {event: PreToolUse, matcher: "Bash|PowerShell"}`.
@@ -346,7 +347,7 @@ Two files are exempt because they are merged or generated: settings files follow
 - Skills and agents state which units they apply to.
 - Hooks read scopes from the manifest and ignore files outside them.
 
-Confirm the current Claude Code and Codex configuration formats against official documentation before implementing the renderers.
+Confirm the current Claude Code, Codex, and Antigravity configuration formats against official documentation before implementing the renderers.
 
 ### 9.5 Writing
 

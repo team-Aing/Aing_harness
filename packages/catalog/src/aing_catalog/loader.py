@@ -28,10 +28,18 @@ _REQUIRES_KEYS = ("all_stacks", "any_stacks", "tools", "signals")
 
 # Rules are missing for Codex because it has no equivalent.
 _SOURCES = {
-    "skill": {"claude": "claude/SKILL.md", "codex": "codex/SKILL.md"},
-    "agent": {"claude": "claude/agent.md", "codex": "codex/agent.toml"},
-    "rule": {"claude": "claude/rule.md"},
-    "hook": {"claude": "hook.mjs", "codex": "hook.mjs"},
+    "skill": {
+        "claude": "claude/SKILL.md",
+        "codex": "codex/SKILL.md",
+        "antigravity": "codex/SKILL.md",
+    },
+    "agent": {
+        "claude": "claude/agent.md",
+        "codex": "codex/agent.toml",
+        "antigravity": "claude/agent.md",
+    },
+    "rule": {"claude": "claude/rule.md", "antigravity": "claude/rule.md"},
+    "hook": {"claude": "hook.mjs", "codex": "hook.mjs", "antigravity": "hook.mjs"},
 }
 
 

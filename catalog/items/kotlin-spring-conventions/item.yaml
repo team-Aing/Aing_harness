@@ -2,7 +2,7 @@ id: kotlin-spring-conventions
 kind: rule
 version: 0.1.0
 area: jvm
-platforms: [claude]
+platforms: [claude, antigravity]
 summary: Kotlin Spring 코드를 고칠 때 항상 지킬 짧은 규칙을 제공합니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

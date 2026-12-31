@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 Kind = Literal["skill", "agent", "hook", "rule"]
-Platform = Literal["claude", "codex"]
+Platform = Literal["claude", "codex", "antigravity"]
 Scope = Literal["repo", "unit"]
 
 

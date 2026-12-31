@@ -2,7 +2,7 @@ id: web-researcher
 kind: agent
 version: 0.1.0
 area: general
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 1차 자료를 날짜, 버전, 링크와 함께 조사해 답해 줍니다.
 scope: repo
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

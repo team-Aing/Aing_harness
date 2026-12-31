@@ -2,7 +2,7 @@ id: notebook-clean
 kind: hook
 version: 0.1.0
 area: guard
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 실행 결과가 남은 노트북이 커밋되지 않도록 막습니다.
 scope: repo
 requires:
@@ -15,6 +15,7 @@ shared: [shell.mjs, commit.mjs]
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null
 hook:
   event: PreToolUse
   matcher: Bash|PowerShell

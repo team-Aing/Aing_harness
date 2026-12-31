@@ -2,8 +2,9 @@
 
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 
 from .models import PlanError
 
@@ -18,10 +19,23 @@ class HookEntry:
 
 
 def merge_hooks(existing: str | None, hooks: Sequence[HookEntry]) -> str:
+    return _merge(existing, hooks, _register)
+
+
+def merge_named_hooks(existing: str | None, hooks: Sequence[HookEntry]) -> str:
+    """The same for Antigravity, whose file maps a name to the events of one hook."""
+    return _merge(existing, hooks, _register_named)
+
+
+def _merge(
+    existing: str | None,
+    hooks: Sequence[HookEntry],
+    register: Callable[[dict, HookEntry], bool],
+) -> str:
     data = {} if existing is None else _parse(existing.removeprefix("\ufeff"))
     changed = False
     for hook in hooks:
-        changed |= _register(data, hook)
+        changed |= register(data, hook)
     if existing is not None and not changed:
         return existing
     try:
@@ -63,6 +77,17 @@ def _register(data: dict, hook: HookEntry) -> bool:
     if any(_runs(handler, hook.script) for group in groups for handler in group["hooks"]):
         return False
     groups.append({"matcher": hook.matcher, "hooks": [hook.handler]})
+    return True
+
+
+def _register_named(data: dict, hook: HookEntry) -> bool:
+    name = f"harness-{PurePosixPath(hook.script).stem}"
+    # The user may have changed or disabled our hook, so it is never rewritten.
+    if name in data:
+        return False
+    # Only tool events have matchers.
+    entry = {"matcher": hook.matcher, "hooks": [hook.handler]} if hook.matcher else hook.handler
+    data[name] = {hook.event: [entry]}
     return True
 
 

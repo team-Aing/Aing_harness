@@ -2,7 +2,7 @@ id: eslint
 kind: hook
 version: 0.1.0
 area: web
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 파일을 고칠 때마다 ESLint로 자동 수정하고 남은 오류를 알려 줍니다.
 scope: unit
 requires:
@@ -15,6 +15,7 @@ shared: [tool-hook.mjs]
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null
 hook:
   event: PostToolUse
   matcher: "Edit|Write|apply_patch"

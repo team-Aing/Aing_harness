@@ -2,7 +2,7 @@ id: property-based-testing
 kind: skill
 version: 0.1.0
 area: testing
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 파서, 직렬화, 불변식에 속성 기반 테스트를 설계하고 반례를 남깁니다.
 scope: repo
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

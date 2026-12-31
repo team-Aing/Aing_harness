@@ -2,7 +2,7 @@ id: model-serving
 kind: skill
 version: 0.1.0
 area: deployment
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: 모델 로딩, 동시 처리, 지연 시간을 점검하며 추론 서버를 만듭니다.
 scope: unit
 requires:
@@ -15,3 +15,4 @@ shared: []
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null

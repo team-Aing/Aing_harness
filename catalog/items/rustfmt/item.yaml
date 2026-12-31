@@ -2,7 +2,7 @@ id: rustfmt
 kind: hook
 version: 0.1.0
 area: rust
-platforms: [claude, codex]
+platforms: [claude, codex, antigravity]
 summary: Rust 파일을 고칠 때마다 크레이트의 에디션에 맞춰 정리합니다.
 scope: unit
 requires:
@@ -15,6 +15,7 @@ shared: [tool-hook.mjs]
 verified_with:
   claude_code: null
   codex: null
+  antigravity: null
 hook:
   event: PostToolUse
   matcher: "Edit|Write|apply_patch"
