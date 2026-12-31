@@ -86,6 +86,8 @@ class HookRepo:
 def _template(tmp_path_factory) -> Path:
     repo = HookRepo(tmp_path_factory.mktemp("template"))
     repo.git("init", "-q")
+    # Background maintenance deletes its lock file while the template is being copied.
+    repo.git("config", "maintenance.auto", "false")
     repo.git("config", "user.email", "test@example.com")
     repo.git("config", "user.name", "Test")
     # Git would tidy up in the background and change files while a test copies the repository.

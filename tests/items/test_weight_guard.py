@@ -40,6 +40,8 @@ def run(command, cwd):
 def template(tmp_path_factory):
     repo = tmp_path_factory.mktemp("template")
     git(repo, "init", "-q")
+    # Background maintenance deletes its lock file while the template is being copied.
+    git(repo, "config", "maintenance.auto", "false")
     git(repo, "config", "user.email", "test@example.com")
     git(repo, "config", "user.name", "Test")
     write(repo, "README.md")
