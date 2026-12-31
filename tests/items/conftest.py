@@ -88,6 +88,8 @@ def _template(tmp_path_factory) -> Path:
     repo.git("init", "-q")
     repo.git("config", "user.email", "test@example.com")
     repo.git("config", "user.name", "Test")
+    # Git would tidy up in the background and change files while a test copies the repository.
+    repo.git("config", "maintenance.auto", "false")
     repo.write("README.md")
     repo.write(".gitignore", "node_modules/\n")
     repo.commit()
