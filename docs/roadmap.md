@@ -26,7 +26,7 @@ flowchart LR
 웹에서 전체 흐름을 먼저 확인하기 위해 M2, S1 추천기, M5, M6 웹을 구현했습니다. 이어서 사용자 결정에 따라 S1 평가보다 먼저 M3과 M4의 항목을 모두 작성했습니다. 다음은 아직 남았습니다.
 
 - S1: 소규모 평가. 결과에 따라 이미 쓴 항목의 문구를 고칩니다.
-- M3, M4: 실제 Claude Code와 Codex에서 항목 확인 (`verified_with`가 비어 있음)
+- M3, M4: 실제 Claude Code, Codex, Antigravity에서 항목 확인 (`verified_with`가 비어 있음)
 - M2, S1, M6: 실제 GitHub 저장소에서 확인
 - M6: 호스팅 결정과 배포
 
