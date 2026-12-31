@@ -1,10 +1,10 @@
 // Works out which files a `git commit` in a shell command would record, without running it.
 
 import { execFileSync } from "node:child_process";
-import { lstatSync, readFileSync } from "node:fs";
+import { lstatSync, readFileSync, readlinkSync } from "node:fs";
 import path from "node:path";
 
-import { parseCommands, readCommand, resolveDir } from "./shell.mjs";
+import { walkCommands } from "./shell.mjs";
 
 const MIB = 1024 * 1024;
 
@@ -84,7 +84,7 @@ export function git(dir, args, input) {
 
 const splitNul = (output) => output.split("\0").filter(Boolean);
 
-function findRoot(dir) {
+export function findRoot(dir) {
   try {
     return path.resolve(git(dir, ["rev-parse", "--show-toplevel"]).trim());
   } catch (error) {
@@ -196,7 +196,11 @@ function collectFiles(root, commit, dir, ops) {
 
 // The content that would be recorded, as a buffer.
 export function readRecorded(root, file, { sha }) {
-  if (!sha) return readFileSync(path.join(root, file));
+  if (!sha) {
+    // Git records where a link points, never the content behind it.
+    const full = path.join(root, file);
+    return lstatSync(full).isSymbolicLink() ? Buffer.from(readlinkSync(full)) : readFileSync(full);
+  }
   return execFileSync("git", ["-C", root, "cat-file", "blob", sha], {
     cwd: path.dirname(process.execPath),
     maxBuffer: 256 * MIB,
@@ -213,33 +217,11 @@ export function pendingCommits(input) {
   if (!command.includes("git") || !command.includes("commit")) return [];
 
   const start = typeof input.cwd === "string" ? input.cwd : process.cwd();
-  let cwd = start;
-  let previous = start;
-  let pushed = [];
-  const subshells = [];
   const ops = [];
   const commits = [];
-  for (const words of parseCommands(command, powershell)) {
-    if (words === "(") {
-      subshells.push({ cwd, previous, pushed: [...pushed] });
-      continue;
-    }
-    if (words === ")") {
-      ({ cwd, previous, pushed } = subshells.pop() ?? { cwd, previous, pushed });
-      continue;
-    }
-    const call = readCommand(words, cwd, start, powershell);
+  for (const { call } of walkCommands(command, powershell, start)) {
     if (!call) continue;
-    if (call.move) {
-      const from = cwd;
-      if (call.move === "popd") cwd = pushed.pop() ?? start;
-      else {
-        if (call.move === "pushd") pushed.push(cwd);
-        if (call.target === "-") cwd = previous;
-        else cwd = resolveDir(cwd, call.target ?? "~", start);
-      }
-      previous = from;
-    } else if (call.verb === "add" || call.verb === "stage") {
+    if (call.verb === "add" || call.verb === "stage") {
       ops.push(call);
     } else if (call.verb === "commit") {
       const commit = parseCommit(call.args);
@@ -277,3 +259,26 @@ export function runGuard(name, check) {
 
 // A path as shown to the agent. Control characters could fake extra lines.
 export const shown = (file) => (/[\x00-\x1f]/.test(file) ? JSON.stringify(file) : file);
+
+// The paths in a list from the settings file, written the way Git writes them.
+const cleanPaths = (list) =>
+  list.map((p) => p.replaceAll("\\", "/").replace(/^\.\//, "").replace(/\/+$/, ""))
+    .filter(Boolean);
+
+// The `allow` paths of one section of .harness.local.json at the repository root.
+export function allowList(name, root, section) {
+  let text;
+  try {
+    text = readFileSync(path.join(root, ".harness.local.json"), "utf8");
+  } catch {
+    return new Set();
+  }
+  try {
+    return new Set(cleanPaths(JSON.parse(text.replace(/^\uFEFF/, ""))[section]?.allow ?? []));
+  } catch {
+    process.stderr.write(
+      `${name}: could not read ${section} in .harness.local.json; check its JSON and value types.\n`,
+    );
+    return new Set();
+  }
+}

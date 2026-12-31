@@ -1,0 +1,17 @@
+id: documentation
+kind: rule
+version: 0.1.0
+area: rules
+platforms: [claude]
+summary: 코드가 바뀔 때 필요한 문서도 함께 확인해 고치게 해 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

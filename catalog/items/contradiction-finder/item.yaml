@@ -1,0 +1,17 @@
+id: contradiction-finder
+kind: agent
+version: 0.1.0
+area: general
+platforms: [claude, codex]
+summary: 문서, 주석, 설정, 코드가 서로 어긋나는 곳을 근거와 함께 찾아 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

@@ -69,16 +69,21 @@ export function parseCommands(text, powershell) {
   return commands;
 }
 
+// A path written in a shell, as this system spells it.
+export function toPath(target) {
+  const dir = target.replace(/^~(?=$|[\\/])/, homedir());
+  if (process.platform !== "win32") return dir;
+  // Git Bash writes C:\ as /c/ and keeps /tmp in the user's temp folder.
+  return dir.replace(/^\/tmp(?=\/|$)/, () => tmpdir()).replace(/^\/([a-z])(?=\/|$)/i, "$1:");
+}
+
 // Falls back when the directory cannot be known from the text or does not exist, so that a
-// lost directory never lets a commit pass unchecked.
+// lost directory never lets a commit pass unchecked. A `null` base is already lost.
 export function resolveDir(base, target, fallback) {
   if (/[$`]/.test(target)) return fallback;
-  let dir = target.replace(/^~(?=$|[\\/])/, homedir());
-  if (process.platform === "win32") {
-    // Git Bash writes C:\ as /c/ and keeps /tmp in the user's temp folder.
-    dir = dir.replace(/^\/tmp(?=\/|$)/, () => tmpdir()).replace(/^\/([a-z])(?=\/|$)/i, "$1:");
-  }
-  dir = path.resolve(base, dir);
+  let dir = toPath(target);
+  if (base === null && !path.isAbsolute(dir)) return fallback;
+  dir = path.resolve(base ?? "", dir);
   try {
     return statSync(dir).isDirectory() ? dir : fallback;
   } catch {
@@ -114,4 +119,36 @@ export function readCommand(words, cwd, fallback, powershell) {
     else if (["-c", "--git-dir", "--work-tree", "--namespace"].includes(words[i])) i++;
   }
   return { dir, verb: words[i], args: words.slice(i + 1) };
+}
+
+// Yields each command with the directory it would run in, following `cd`, `pushd` and
+// subshells. `lost` stands for a directory that cannot be determined.
+export function* walkCommands(text, powershell, start, lost = start) {
+  let cwd = start;
+  let previous = start;
+  let pushed = [];
+  const subshells = [];
+  for (const words of parseCommands(text, powershell)) {
+    if (words === "(") {
+      subshells.push({ cwd, previous, pushed: [...pushed] });
+      continue;
+    }
+    if (words === ")") {
+      ({ cwd, previous, pushed } = subshells.pop() ?? { cwd, previous, pushed });
+      continue;
+    }
+    const call = readCommand(words, cwd, lost, powershell);
+    if (!call?.move) {
+      yield { words, cwd, call };
+      continue;
+    }
+    const from = cwd;
+    if (call.move === "popd") cwd = pushed.length ? pushed.pop() : lost;
+    else {
+      if (call.move === "pushd") pushed.push(cwd);
+      if (call.target === "-") cwd = previous;
+      else cwd = resolveDir(cwd, call.target ?? "~", lost);
+    }
+    previous = from;
+  }
 }

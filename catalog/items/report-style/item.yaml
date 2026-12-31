@@ -1,0 +1,17 @@
+id: report-style
+kind: rule
+version: 0.1.0
+area: rules
+platforms: [claude]
+summary: 작업 결과를 근거와 미확인 사항까지 쉬운 말로 보고하게 해 줍니다.
+scope: repo
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null
