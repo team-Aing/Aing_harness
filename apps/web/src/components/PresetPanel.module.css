@@ -1,8 +1,22 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
+}
+
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .preset {
@@ -14,6 +28,9 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background 200ms,
+    border-color 200ms;
 }
 
 .preset::before {
@@ -22,8 +39,23 @@
   color: var(--glow);
 }
 
-.preset:hover {
+.preset:hover:not(:disabled) {
   border-color: var(--glow);
+}
+
+.preset[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.preset[aria-pressed="true"]::before {
+  content: "✓" / "";
+  color: inherit;
+}
+
+.preset:disabled {
+  color: var(--sub);
 }
 
 .message {
@@ -36,38 +68,12 @@
   margin: 0;
 }
 
-.custom {
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid var(--hairline);
-}
-
-.custom summary {
-  width: fit-content;
-  color: var(--sub);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.saved {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 16px;
-  max-width: 480px;
-  margin-top: 10px;
-}
-
-.saved span {
-  margin-right: auto;
-}
-
 .save {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 18px;
 }
 
 .save label {

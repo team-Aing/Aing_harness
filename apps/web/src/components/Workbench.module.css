@@ -1,63 +1,34 @@
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin: 40px 0 20px;
+  margin: 40px 0 28px;
 }
 
-.folders {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-bottom: 40px;
+.kind {
+  margin-bottom: 48px;
 }
 
-.folders a {
-  display: inline-flex;
+.head {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.head h2 {
+  font-size: 22px;
+}
+
+.head button {
+  margin-left: auto;
+}
+
+.tally {
   color: var(--sub);
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.folders a:hover {
-  color: var(--ink);
-}
-
-.folders span {
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--raised);
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
-.folders span[data-on="true"] {
-  background: var(--accent);
-  color: #fff;
-}
-
-.empty {
-  margin-bottom: 20px;
-  padding: 20px 24px;
-  border: 1px solid var(--hairline);
-  border-radius: 24px;
-  color: var(--sub);
-}
-
-.empty h2 {
-  font-size: 16px;
-}
-
-.empty li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin-top: 10px;
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+  margin-top: 16px;
 }

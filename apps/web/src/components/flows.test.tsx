@@ -1,11 +1,11 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { goTo } from "@/lib/navigate";
 import type { PreviewResponse, Repo } from "@/lib/types";
 import { analyze, catalog, failure, mockApi, preview, repo } from "@/test/fixtures";
 import { HomeView } from "./HomeView";
-import { RepoView } from "./RepoView";
+import { Workspace } from "./Workspace";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("error=sign_in_failed"),
@@ -14,6 +14,13 @@ vi.mock("@/lib/navigate", async (original) => ({
   ...(await original<typeof import("@/lib/navigate")>()),
   goTo: vi.fn(),
 }));
+
+// jsdom has no modal dialogs.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+});
 
 afterEach(() => {
   cleanup();
@@ -38,8 +45,8 @@ async function start(routes: Parameters<typeof mockApi>[0] = {}, target: Repo = 
     ...routes,
   });
   const user = userEvent.setup();
-  render(<RepoView owner="octo" name="vision" />);
-  await screen.findByRole("button", { name: "확실한 항목만" });
+  render(<Workspace login="octo" initialRepo="octo/vision" />);
+  await screen.findByRole("button", { name: /^확실한 항목만/ });
   const click = (name: string | RegExp, role = "button") =>
     user.click(screen.getByRole(role, { name }));
   return { user, calls, click };
@@ -62,7 +69,6 @@ describe("workbench", () => {
       },
       "/api/pr": () => [200, { number: 7, url: "javascript:alert(1)", branch: "harness/x" }],
     });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("b.md");
     expect(prButton().disabled).toBe(true);
@@ -84,7 +90,6 @@ describe("workbench", () => {
 
   it("shows diff text as text", async () => {
     const { user, click } = await start();
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await user.click(await screen.findByText("a.md"));
     const line = await screen.findByText("+<img src=x>");
@@ -94,7 +99,6 @@ describe("workbench", () => {
 
   it("marks the preview stale after the selection changes", async () => {
     const { calls, click } = await start();
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
     await click("선택으로 돌아가기");
@@ -108,7 +112,6 @@ describe("workbench", () => {
 
   it("offers a new preview when the base branch changed", async () => {
     const { calls, click } = await start({ "/api/pr": () => failure(409, "base_changed") });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
     await click("PR 만들기");
@@ -121,30 +124,50 @@ describe("workbench", () => {
 
   it("returns to sign-in on 401", async () => {
     const { click } = await start({ "/api/preview": () => failure(401, "unauthorized") });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith("/?error=session_expired"));
   });
 
   it("explains why a read-only repository cannot get a PR", async () => {
     const { click } = await start({}, { ...repo, can_write: false });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
     expect(prButton().disabled).toBe(true);
     screen.getByText("읽기 전용 저장소라서 PR을 만들 수 없어요.");
   });
 
-  it("warns before adding an item that does not fit", async () => {
-    const { user, click } = await start();
-    await user.click(screen.getByText("맞지 않는 항목 1개"));
-    await click("nextjs-arch 직접 추가");
-    screen.getByText(/맞지 않을 수 있어요/);
-    await user.selectOptions(screen.getByRole("combobox"), "web");
-    await click("그래도 추가");
-    const section = screen.getByRole("region", { name: "web/" });
-    const box = within(section).getByRole("checkbox") as HTMLInputElement;
-    expect(box.checked).toBe(true);
+  it("selects the strong matches as soon as the analysis arrives", async () => {
+    const { click } = await start();
+    const box = (name: RegExp) => screen.getByRole("checkbox", { name }) as HTMLInputElement;
+    expect(box(/^weight-guard/).checked).toBe(true);
+    expect(box(/^pytorch-training/).checked).toBe(true);
+    expect(box(/^leakage-checker/).checked).toBe(false);
+    await click(/^맞는 항목 모두/);
+    expect(box(/^leakage-checker/).checked).toBe(true);
+    expect(box(/^nextjs-arch/).checked).toBe(false);
+  });
+
+  it("warns about an item that does not fit and lets the folder change", async () => {
+    const { calls, click } = await start();
+    await click("모두 해제");
+    await click(/^nextjs-arch/, "checkbox");
+    const card = screen.getByRole("listitem", { name: "nextjs-arch" });
+    within(card).getByText("이 저장소에 맞지 않을 수 있어요.");
+    await click("web/", "checkbox");
+    await click("ml/", "checkbox");
+    await click("변경 파일 미리보기");
+    await screen.findByText("a.md");
+    expect(calls.at(-1)?.body).toMatchObject({ items: [{ id: "nextjs-arch", units: ["web"] }] });
+  });
+
+  it("selects and clears one kind", async () => {
+    const { click } = await start();
+    const group = within(screen.getByRole("region", { name: "에이전트" }));
+    group.getByText("0/1");
+    await click("에이전트 모두 고르기");
+    group.getByText("1/1");
+    await click("에이전트 모두 해제");
+    group.getByText("0/1");
   });
 
   it("sends only the chosen tool and goes back to both", async () => {
@@ -153,7 +176,6 @@ describe("workbench", () => {
       (screen.getAllByRole("radio") as HTMLInputElement[]).map((radio) => radio.checked);
     expect(chosen()).toEqual([true, false, false]);
     await click("Codex", "radio");
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
     expect(calls.at(-1)?.body).toMatchObject({ platforms: ["codex"] });
@@ -165,16 +187,26 @@ describe("workbench", () => {
     );
   });
 
-  it("applies and saves presets", async () => {
+  it("turns presets on and off, and saves one", async () => {
     const { user, click } = await start();
+    const preset = () => screen.getByRole("button", { name: "비전 학습" });
+    expect(preset().getAttribute("aria-pressed")).toBe("true");
+    await click("비전 학습");
+    expect(preset().getAttribute("aria-pressed")).toBe("false");
+    screen.getByText("항목을 먼저 골라 주세요.");
     await click("비전 학습");
     screen.getByText("비전 학습 프리셋을 더했어요. 맞지 않는 1개는 건너뛰었어요.");
-    await user.click(screen.getByText("내 프리셋 0개"));
-    await user.type(screen.getByLabelText("프리셋 이름"), "mine");
     await click("지금 선택 저장");
+    await user.type(screen.getByLabelText("프리셋 이름"), "mine");
+    await click("저장");
     expect(JSON.parse(localStorage.getItem("aing.presets")!)).toEqual([
       { name: "mine", items: ["weight-guard", "pytorch-training"] },
     ]);
+    // Both presets hold the same items, so turning one off keeps them.
+    await click("mine");
+    screen.getByText("다른 프리셋에도 있는 항목은 남겨 뒀어요.");
+    await click("mine 지우기");
+    expect(screen.queryByRole("button", { name: "mine" })).toBeNull();
   });
 
   it("ignores a late analysis of a previous branch", async () => {
@@ -207,7 +239,6 @@ describe("workbench", () => {
 
   it("does not preview while a typed branch is not loaded", async () => {
     const { user, calls, click } = await start();
-    await click("확실한 항목만");
     await user.type(screen.getByLabelText("기준 브랜치"), "2");
     screen.getByText("바꾼 기준 브랜치를 먼저 불러와 주세요.");
     await click("변경 파일 미리보기");
@@ -216,7 +247,6 @@ describe("workbench", () => {
 
   it("does not resend a PR request whose result is unknown", async () => {
     const { calls, click } = await start({ "/api/pr": () => [500, null] });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
     screen.getByText(
@@ -240,7 +270,6 @@ describe("workbench", () => {
         return [200, { number: 7, url: "https://example.com/7", branch: "harness/x" }];
       },
     });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
     await click("PR 만들기");
@@ -259,7 +288,6 @@ describe("workbench", () => {
         { error: { code: "blocked_path", message: "Cannot write .claude/x", retry_after: null } },
       ],
     });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("a.md");
     await click("PR 만들기");
@@ -280,7 +308,6 @@ describe("workbench", () => {
         ]),
       ],
     });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     await screen.findByText("b.md");
     screen.getByText(/차이를 보여줄 수 없는 파일/);
@@ -296,7 +323,6 @@ describe("workbench", () => {
     const { click } = await start({
       "/api/preview": () => [200, preview([{ ...conflict, status: "kept" }])],
     });
-    await click("확실한 항목만");
     await click("변경 파일 미리보기");
     const keep = (await screen.findByRole("radio", { name: "내 파일 유지" })) as HTMLInputElement;
     expect(keep.checked).toBe(true);
@@ -312,16 +338,16 @@ describe("home", () => {
     expect(goTo).not.toHaveBeenCalled();
   });
 
-  it("searches repositories and offers a retry after a network failure", async () => {
+  it("shows the catalog first, then picks a repository in the dialog", async () => {
     let online = false;
+    const other = { ...repo, owner: "acme", name: "shop", can_write: false };
     mockApi({
       "/api/me": () => [200, { login: "octo", avatar_url: "" }],
+      "/api/catalog": () => [200, catalog],
+      "/api/analyze": () => [200, analyze],
       "/api/repos": () => {
         if (!online) throw new TypeError("offline");
-        return [
-          200,
-          { repos: [{ ...repo, can_write: false }], install_url: "https://example.com" },
-        ];
+        return [200, { repos: [repo, other], install_url: "https://example.com" }];
       },
     });
     const user = userEvent.setup();
@@ -329,9 +355,25 @@ describe("home", () => {
     await screen.findByText(/서버에 연결하지 못했어요/);
     online = true;
     await user.click(screen.getByRole("button", { name: "다시 시도" }));
-    await screen.findByRole("link", { name: "vision" });
-    screen.getByText("읽기 전용");
-    await user.type(screen.getByLabelText("저장소 이름 검색"), "zzz");
-    screen.getByText("검색 결과가 없어요. 다른 이름으로 검색해 주세요.");
+    const box = (await screen.findByRole("checkbox", {
+      name: /^pytorch-training/,
+    })) as HTMLInputElement;
+    expect(box.disabled).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "저장소 고르기" }));
+    const dialog = within(screen.getByRole("dialog", { name: "저장소 고르기" }));
+    await user.click(dialog.getByRole("button", { name: /^acme \d/ }));
+    dialog.getByText("읽기 전용");
+    expect(dialog.queryByRole("button", { name: /octo\/vision/ })).toBeNull();
+    await user.click(dialog.getByRole("button", { name: /^전체/ }));
+    await user.type(dialog.getByLabelText("저장소 이름 검색"), "zzz");
+    dialog.getByText("검색 결과가 없어요. 다른 이름으로 검색해 주세요.");
+    await user.clear(dialog.getByLabelText("저장소 이름 검색"));
+    await user.click(dialog.getByRole("button", { name: /octo\/vision/ }));
+
+    await screen.findByRole("button", { name: /^확실한 항목만/ });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect((screen.getByLabelText("기준 브랜치") as HTMLInputElement).value).toBe("main");
+    expect(window.location.search).toBe("?repo=octo%2Fvision");
   });
 });

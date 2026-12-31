@@ -1,5 +1,5 @@
 import { needsNewPreview, type Preview } from "@/lib/usePreview";
-import type { CatalogItem } from "@/lib/types";
+import type { CatalogItem, Repo } from "@/lib/types";
 import { KindTile } from "./Icon";
 import styles from "./ActionBar.module.css";
 
@@ -18,22 +18,29 @@ function blockedReason(preview: Preview, readOnly: boolean): string | null {
 
 export function ActionBar({
   items,
+  repo,
+  branch,
+  ready,
   inPreview,
   preview,
-  readOnly,
   branchEdited,
+  onPickRepo,
   onPreview,
 }: {
   items: CatalogItem[];
+  repo?: Repo;
+  branch: string;
+  // The repository is analyzed.
+  ready: boolean;
   inPreview: boolean;
   preview: Preview;
-  readOnly: boolean;
   branchEdited: boolean;
+  onPickRepo: () => void;
   onPreview: () => void;
 }) {
   const count = items.length;
   const reason = inPreview
-    ? blockedReason(preview, readOnly)
+    ? blockedReason(preview, !repo?.can_write)
     : count === 0
       ? "항목을 먼저 골라 주세요."
       : branchEdited
@@ -41,6 +48,22 @@ export function ActionBar({
         : preview.stale
           ? "선택이 바뀌어서 이전 미리보기는 쓸 수 없어요."
           : null;
+
+  if (!ready)
+    return (
+      <aside className={styles.dock} aria-label="PR에 담을 항목">
+        <p className={styles.text}>
+          {repo
+            ? "분석이 끝나면 항목을 고를 수 있어요."
+            : "저장소를 고르면 맞는 항목을 찾아 드려요."}
+        </p>
+        {!repo && (
+          <button type="button" className="primary" onClick={onPickRepo}>
+            저장소 고르기
+          </button>
+        )}
+      </aside>
+    );
 
   return (
     <aside className={styles.dock} aria-label="PR에 담을 항목">
@@ -53,6 +76,11 @@ export function ActionBar({
         <p role="status">
           <strong>{count}개</strong> 항목을 골랐어요
         </p>
+        {repo && (
+          <p className={styles.target}>
+            {repo.owner}/{repo.name}, {branch} 브랜치
+          </p>
+        )}
         <p className={styles.reason} id="action-reason" role="status">
           {inPreview && preview.pr.data ? "" : reason}
         </p>

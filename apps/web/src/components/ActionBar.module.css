@@ -36,8 +36,16 @@
   min-width: 0;
 }
 
-.reason {
+.target {
+  overflow: hidden;
   color: #b8b8be;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reason {
+  color: var(--amber);
   font-size: 14px;
 }
 
