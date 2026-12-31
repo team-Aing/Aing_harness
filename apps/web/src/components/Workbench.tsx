@@ -76,81 +76,85 @@ export function Workbench({
 
   return (
     <>
-      <div hidden={inPreview}>
-        {result && (
-          <Detected
-            analysis={result.analysis}
-            items={visible}
+      <div className={styles.columns} hidden={inPreview}>
+        <div className={styles.side}>
+          {result && (
+            <Detected
+              analysis={result.analysis}
+              items={visible}
+              recs={recs}
+              onSelection={setSelection}
+            />
+          )}
+          <PresetPanel
+            items={catalog.items}
+            visible={visible}
+            presets={catalog.presets}
             recs={recs}
+            selection={selection}
+            disabled={!result}
             onSelection={setSelection}
           />
-        )}
-        <PresetPanel
-          items={catalog.items}
-          visible={visible}
-          presets={catalog.presets}
-          recs={recs}
-          selection={selection}
-          disabled={!result}
-          onSelection={setSelection}
-        />
-        <div className={styles.toolbar}>
-          <PlatformPicker platforms={platforms} onChange={onPlatforms} />
         </div>
-        {KINDS.map((kind) => {
-          const items = visible
-            .filter((item) => item.kind === kind)
-            .sort((a, b) => rank(a) - rank(b));
-          if (items.length === 0) return null;
-          const ids = items.map((item) => item.id);
-          const allOn = hasAllMatching(selection, ids, items, recs);
-          return (
-            <KindSection
-              key={kind}
-              kind={kind}
-              total={items.length}
-              chosen={items.filter((item) => selection[item.id]).length}
-              allOn={allOn}
-              onToggleAll={
-                items.some((item) => rank(item) < 2)
-                  ? () =>
-                      setSelection(
-                        allOn
-                          ? removeItems(selection, ids)
-                          : addMatching(selection, ids, items, recs).selection,
-                      )
-                  : undefined
-              }
-            >
-              {items.map((item) => {
-                const sections = selection[item.id] ?? [];
-                const targets = defaultSections(item, recs, unitPaths);
-                return (
-                  <ItemCard
-                    key={item.id}
-                    item={item}
-                    rec={recs.get(item.id)}
-                    sections={sections}
-                    unitPaths={unitPaths}
-                    partial={result?.analysis.partial ?? false}
-                    clashes={sections.length ? item.conflicts.filter((id) => selection[id]) : []}
-                    disabled={!result || targets.length === 0}
-                    onToggle={(on) =>
-                      setSelection(
-                        on
-                          ? { ...selection, [item.id]: targets }
-                          : removeItems(selection, [item.id]),
-                      )
-                    }
-                    onSection={(section, on) =>
-                      setSelection(setSelected(selection, item.id, section, on))
-                    }
-                  />
-                );
-              })}
-            </KindSection>
-          );
-        })}
+        <div>
+          <div className={styles.toolbar}>
+            <PlatformPicker platforms={platforms} onChange={onPlatforms} />
+          </div>
+          {KINDS.map((kind) => {
+            const items = visible
+              .filter((item) => item.kind === kind)
+              .sort((a, b) => rank(a) - rank(b));
+            if (items.length === 0) return null;
+            const ids = items.map((item) => item.id);
+            const allOn = hasAllMatching(selection, ids, items, recs);
+            return (
+              <KindSection
+                key={kind}
+                kind={kind}
+                total={items.length}
+                chosen={items.filter((item) => selection[item.id]).length}
+                allOn={allOn}
+                onToggleAll={
+                  items.some((item) => rank(item) < 2)
+                    ? () =>
+                        setSelection(
+                          allOn
+                            ? removeItems(selection, ids)
+                            : addMatching(selection, ids, items, recs).selection,
+                        )
+                    : undefined
+                }
+              >
+                {items.map((item) => {
+                  const sections = selection[item.id] ?? [];
+                  const targets = defaultSections(item, recs, unitPaths);
+                  return (
+                    <ItemCard
+                      key={item.id}
+                      item={item}
+                      rec={recs.get(item.id)}
+                      sections={sections}
+                      unitPaths={unitPaths}
+                      partial={result?.analysis.partial ?? false}
+                      clashes={sections.length ? item.conflicts.filter((id) => selection[id]) : []}
+                      disabled={!result || targets.length === 0}
+                      onToggle={(on) =>
+                        setSelection(
+                          on
+                            ? { ...selection, [item.id]: targets }
+                            : removeItems(selection, [item.id]),
+                        )
+                      }
+                      onSection={(section, on) =>
+                        setSelection(setSelected(selection, item.id, section, on))
+                      }
+                    />
+                  );
+                })}
+              </KindSection>
+            );
+          })}
+        </div>
       </div>
       {inPreview && repo && (
         <PreviewView

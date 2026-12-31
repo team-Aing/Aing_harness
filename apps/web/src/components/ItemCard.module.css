@@ -1,78 +1,42 @@
 .card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--hairline);
-  border-radius: 24px;
-  background: var(--glass);
-  transition:
-    background 200ms,
-    border-color 200ms;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 24px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
 }
 
 .card:hover {
-  border-color: var(--edge);
-}
-
-.card[data-on="true"] {
-  border-color: var(--glow);
-  background: rgb(0 113 227 / 20%);
+  background: var(--fill);
 }
 
 .pick {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 12px;
-  padding: 22px 22px 14px;
+  grid-template-columns: 16px 200px minmax(0, 1fr);
+  gap: 4px 14px;
   cursor: pointer;
 }
 
 .pick input {
-  display: grid;
-  place-items: center;
-  align-self: start;
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid #6e6e73;
-  border-radius: 50%;
-  appearance: none;
-  cursor: pointer;
-}
-
-.pick input:checked {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-.pick input:checked::after {
-  content: "";
-  width: 6px;
-  height: 11px;
-  margin-top: -3px;
-  border: solid #fff;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  margin-top: 4px;
 }
 
 .name {
-  display: grid;
-  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .name strong {
-  font-size: 18px;
-  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
-.summary {
-  color: #d2d2d7;
-  grid-column: 1 / -1;
-  min-height: 3.2em;
+.only {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
 }
 
 .card[data-fits="false"]:not([data-on="true"]) .pick {
-  opacity: 0.6;
+  color: var(--sub);
 }
 
 .pick:has(:disabled) {
@@ -80,25 +44,31 @@
 }
 
 .pick input:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
-.warning {
-  padding: 0 22px 8px;
-  color: var(--amber);
+/* Everything below the label lines up with the summary. */
+.warning,
+.folders,
+.clash,
+.foot[data-wide="true"],
+.foot:has([open]) {
+  grid-column: 1 / -1;
+  margin: 4px 0 0 244px;
   font-size: 14px;
 }
 
+.warning {
+  color: var(--amber);
+}
+
 .folders {
-  padding: 0 22px 12px;
   color: var(--sub);
-  font-size: 14px;
 }
 
 .folders summary strong {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .folders div {
@@ -107,17 +77,15 @@
   gap: 8px 16px;
   max-height: 160px;
   overflow-y: auto;
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--ink);
 }
 
 .missing {
   color: var(--sub);
-  font-size: 14px;
 }
 
 .clash {
-  padding: 0 22px 8px;
   color: var(--removed);
   font-weight: 600;
 }
@@ -125,30 +93,22 @@
 .foot {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin-top: auto;
-  padding: 0 22px 20px;
+  gap: 2px 14px;
+  font-size: 14px;
+}
+
+/* Next to the summary, above anything below the label. */
+.foot:not([data-wide="true"], :has([open])) {
+  grid-area: 1 / 2;
 }
 
 .fit {
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: var(--raised);
-  color: #d2d2d7;
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--sub);
 }
 
 .fit[data-level="strong"] {
-  background: var(--added-tint);
   color: var(--added);
-}
-
-.fit[data-level="possible"] {
-  background: var(--amber-tint);
-  color: var(--amber);
+  font-weight: 500;
 }
 
 .evidence {
@@ -162,11 +122,32 @@
 
 .evidence ul {
   display: grid;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 4px;
+  margin-top: 6px;
 }
 
 .evidence strong {
   color: var(--ink);
   font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .foot.foot {
+    grid-area: auto / 1 / auto / -1;
+    margin: 4px 0 0 30px;
+  }
+
+  .pick {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+
+  .summary {
+    grid-column: 2;
+  }
+
+  .warning,
+  .folders,
+  .clash {
+    margin-left: 30px;
+  }
 }

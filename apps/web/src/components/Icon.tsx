@@ -1,11 +1,6 @@
-import type { Kind } from "@/lib/types";
 import styles from "./Icon.module.css";
 
 const PATHS = {
-  skill: "M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z",
-  agent: "M5 9h14v10H5zM12 9V5M9 14h.01M15 14h.01M2.5 13v3M21.5 13v3",
-  hook: "M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM9 12l2.2 2.2L15.5 10",
-  rule: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
   folder:
     "M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z",
   branch:
@@ -33,29 +28,13 @@ export function Icon({ name, size = 18 }: { name: keyof typeof PATHS; size?: num
   );
 }
 
-export function KindTile({ kind, small = false }: { kind: Kind; small?: boolean }) {
-  return (
-    <span className={styles.tile} data-kind={kind} data-small={small}>
-      <Icon name={kind} size={small ? 14 : 20} />
-    </span>
-  );
-}
-
 export function Logo() {
   return (
     <span className={styles.logo}>
-      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-        <rect className={styles.plate} width="32" height="32" rx="8" />
-        <path
-          className={styles.mark}
-          d="M10 7v14a2 2 0 0 0 2 2h8M10 12h10"
-          fill="none"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="22" cy="12" r="3.2" fill="#0071e3" />
-        <circle cx="22" cy="23" r="3.2" fill="#0071e3" />
+      <svg width="26" height="26" viewBox="60 60 280 290" aria-hidden="true">
+        <path d="M200 109l83 194" stroke="#8a55f5" strokeWidth="42" strokeLinecap="round" />
+        <path d="M200 109l-83 194" stroke="#1f4fff" strokeWidth="42" strokeLinecap="round" />
+        <circle cx="200" cy="248" r="18" fill="#3cc3ff" />
       </svg>
       aing harness
     </span>

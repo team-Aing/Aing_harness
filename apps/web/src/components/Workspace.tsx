@@ -82,7 +82,6 @@ function Flow({
     <>
       <section className="panel" aria-labelledby="target" hidden={inPreview}>
         <h2 id="target">보낼 곳</h2>
-        <p className="muted">저장소를 고르면 바로 분석해서 맞는 항목을 찾아요.</p>
         <form
           className={styles.target}
           onSubmit={(event) => {

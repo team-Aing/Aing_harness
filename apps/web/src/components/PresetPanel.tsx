@@ -90,42 +90,8 @@ export function PresetPanel({
 
   return (
     <section className="panel" aria-labelledby="presets">
-      <div className={styles.head}>
-        <div>
-          <h2 id="presets">프리셋</h2>
-          <p className="muted">자주 함께 쓰는 항목을 한 번에 더해요. 한 번 더 누르면 빼요.</p>
-        </div>
-        <button
-          type="button"
-          className="button"
-          aria-expanded={name !== null}
-          disabled={selectedIds.length === 0}
-          onClick={() => setName(name === null ? "" : null)}
-        >
-          지금 선택 저장
-        </button>
-      </div>
-      {name !== null && (
-        <form
-          className={styles.save}
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (name.trim() && selectedIds.length) save(name.trim());
-          }}
-        >
-          <label>
-            프리셋 이름
-            <input type="text" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
-          <button
-            type="submit"
-            className="button"
-            disabled={!name.trim() || selectedIds.length === 0}
-          >
-            저장
-          </button>
-        </form>
-      )}
+      <h2 id="presets">프리셋</h2>
+      <p className="muted">자주 함께 쓰는 항목을 한 번에 더해요. 한 번 더 누르면 빼요.</p>
       <ul className={styles.chips}>
         {presets.map((preset) => (
           <li key={preset.id}>{chip(preset, preset.description)}</li>
@@ -149,6 +115,36 @@ export function PresetPanel({
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        className="button"
+        aria-expanded={name !== null}
+        disabled={selectedIds.length === 0}
+        onClick={() => setName(name === null ? "" : null)}
+      >
+        지금 선택 저장
+      </button>
+      {name !== null && (
+        <form
+          className={styles.save}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (name.trim() && selectedIds.length) save(name.trim());
+          }}
+        >
+          <label>
+            프리셋 이름
+            <input type="text" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <button
+            type="submit"
+            className="button"
+            disabled={!name.trim() || selectedIds.length === 0}
+          >
+            저장
+          </button>
+        </form>
+      )}
       <p className={styles.message} role="status">
         {message}
       </p>

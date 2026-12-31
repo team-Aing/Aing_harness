@@ -1,33 +1,38 @@
-.head {
+.actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 12px;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+
+.units {
+  margin-top: 12px;
 }
 
 .units li {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 0;
-  border-top: 1px solid var(--hairline);
+  gap: 6px;
+  padding: 10px 0;
 }
 
-.units li:last-child {
-  padding-bottom: 0;
+.units li + li {
+  border-top: 1px solid var(--line);
+}
+
+.units details {
+  flex-basis: 100%;
 }
 
 .folder {
-  display: inline-flex;
+  display: flex;
+  flex-basis: 100%;
   align-items: center;
-  gap: 9px;
-  min-width: 150px;
+  gap: 8px;
   font-weight: 600;
 }
 
 .folder svg {
-  color: var(--glow);
+  color: var(--sub);
 }

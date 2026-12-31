@@ -1,8 +1,7 @@
-import { FIT_LABEL, KIND_LABEL, PLATFORM_LABEL, requirementLabel, sectionName } from "@/lib/labels";
+import { FIT_LABEL, PLATFORM_LABEL, requirementLabel, sectionName } from "@/lib/labels";
 import { matchSections } from "@/lib/selection";
 import type { CatalogItem, Recommendation } from "@/lib/types";
 import { EvidenceList } from "./EvidenceList";
-import { KindTile } from "./Icon";
 import styles from "./ItemCard.module.css";
 
 export function ItemCard({
@@ -35,20 +34,18 @@ export function ItemCard({
   return (
     <li className={styles.card} aria-label={item.id} data-on={checked} data-fits={!rec || fits}>
       <label className={styles.pick}>
-        <KindTile kind={item.kind} />
-        <span className={styles.name}>
-          <strong>{item.id}</strong>{" "}
-          <span className="muted">
-            {KIND_LABEL[item.kind]}
-            {item.platforms.length === 1 && `, ${PLATFORM_LABEL[item.platforms[0]]} 전용`}
-          </span>
-        </span>
         <input
           type="checkbox"
           checked={checked}
           disabled={disabled}
           onChange={(e) => onToggle(e.target.checked)}
         />
+        <span className={styles.name}>
+          <strong>{item.id}</strong>{" "}
+          {item.platforms.length === 1 && (
+            <span className={styles.only}>{PLATFORM_LABEL[item.platforms[0]]} 전용</span>
+          )}
+        </span>
         <span className={styles.summary}>{item.summary}</span>
       </label>
       {clashes.length > 0 && (
@@ -79,7 +76,7 @@ export function ItemCard({
         </details>
       )}
       {rec && (
-        <div className={styles.foot}>
+        <div className={styles.foot} data-wide={!fits}>
           <span className={styles.fit} data-level={rec.level}>
             {FIT_LABEL[rec.level]}
           </span>
