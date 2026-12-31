@@ -1,0 +1,14 @@
+{
+  "repo": "lkw-k/yolo26-drone-detection",
+  "commit": "0e96e935c0825c302cee9eea79a01e14d662840a",
+  "note": "configs/seraphim.yaml and configs/stage2.yaml are dataset files.",
+  "units": {
+    ".": [
+      "dataset_config",
+      "python",
+      "pytorch",
+      "training_code",
+      "ultralytics"
+    ]
+  }
+}

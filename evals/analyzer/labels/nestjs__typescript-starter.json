@@ -1,0 +1,13 @@
+{
+  "repo": "nestjs/typescript-starter",
+  "commit": "3096ee7ccefed9afab2835f903ea9ad0956d62c5",
+  "note": "Tests use Vitest, not Jest.",
+  "units": {
+    ".": [
+      "nestjs",
+      "oxlint",
+      "prettier",
+      "typescript"
+    ]
+  }
+}

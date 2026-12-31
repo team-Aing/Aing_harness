@@ -1,0 +1,13 @@
+{
+  "repo": "spring-petclinic/spring-petclinic-kotlin",
+  "commit": "a2a84574c73051783dbe6ef8dc02490a47ebc0c0",
+  "note": "No Java sources.",
+  "units": {
+    ".": [
+      "gradle",
+      "kotlin",
+      "ktlint",
+      "spring"
+    ]
+  }
+}

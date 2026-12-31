@@ -1,0 +1,17 @@
+{
+  "repo": "langchain-ai/chat-langchain",
+  "commit": "18650b24ecbc1e8bdede2b93baffdc582b41ab26",
+  "note": "Mentions embeddings and vector stores only in prompts and documentation links.",
+  "units": {
+    ".": [
+      "llm-api",
+      "python",
+      "ruff"
+    ],
+    "frontend": [
+      "nextjs",
+      "react",
+      "typescript"
+    ]
+  }
+}

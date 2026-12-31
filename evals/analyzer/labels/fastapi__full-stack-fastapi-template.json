@@ -1,0 +1,23 @@
+{
+  "repo": "fastapi/full-stack-fastapi-template",
+  "commit": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+  "note": "The frontend uses Biome, which is outside the vocabulary.",
+  "units": {
+    ".": [
+      "python"
+    ],
+    "backend": [
+      "fastapi",
+      "python",
+      "ruff"
+    ],
+    "frontend": [
+      "react",
+      "typescript"
+    ],
+    "packages/react-email": [
+      "react",
+      "typescript"
+    ]
+  }
+}

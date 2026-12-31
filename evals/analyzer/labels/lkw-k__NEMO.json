@@ -1,0 +1,16 @@
+{
+  "repo": "lkw-k/NEMO",
+  "commit": "9da9293bced93d694a43b0a099b9e703b6bc5554",
+  "note": "llm-api: notebooks/03_gemini_test.ipynb calls Groq. Training is in src/bot.py and notebooks/01_data_explore.ipynb.",
+  "units": {
+    ".": [
+      "llm-api",
+      "notebooks",
+      "python",
+      "pytorch",
+      "ruff",
+      "training_code",
+      "transformers"
+    ]
+  }
+}

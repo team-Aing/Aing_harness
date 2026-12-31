@@ -1,0 +1,14 @@
+{
+  "repo": "lkw-k/LogTriage",
+  "commit": "cbc63f0bdddb2399b55bdce7c783f7cf764c7264",
+  "note": "src/train.py runs a backward pass.",
+  "units": {
+    ".": [
+      "python",
+      "pytorch",
+      "ruff",
+      "training_code",
+      "transformers"
+    ]
+  }
+}
