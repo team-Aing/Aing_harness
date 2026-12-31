@@ -5,7 +5,11 @@ requires-python = ">=3.12"
 dependencies = ["aing-analyzer", "aing-api"]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = [
+    "pytest",
+    "pytest-xdist>=3.9.0",
+    "ruff",
+]
 
 [tool.uv]
 package = false

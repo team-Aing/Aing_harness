@@ -11,7 +11,7 @@ requires:
   tools: []
   signals: []
 conflicts: []
-shared: []
+shared: [shell.mjs, commit.mjs]
 verified_with:
   claude_code: null
   codex: null

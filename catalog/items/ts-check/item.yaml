@@ -1,0 +1,20 @@
+id: ts-check
+kind: hook
+version: 0.1.0
+area: web
+platforms: [claude, codex]
+summary: 작업을 마칠 때 바뀐 TypeScript 프로젝트의 타입을 검사합니다.
+scope: unit
+requires:
+  all_stacks: [typescript]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: [tool-hook.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: Stop
+  matcher: "*"

@@ -1,0 +1,20 @@
+id: ruff
+kind: hook
+version: 0.1.0
+area: python
+platforms: [claude, codex]
+summary: 파이썬 파일을 고칠 때마다 프로젝트의 Ruff 설정으로 검사하고 정리합니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: [ruff]
+  signals: []
+conflicts: []
+shared: [tool-hook.mjs]
+verified_with:
+  claude_code: null
+  codex: null
+hook:
+  event: PostToolUse
+  matcher: "Edit|Write|apply_patch"
