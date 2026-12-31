@@ -1,0 +1,17 @@
+id: rag-pipeline
+kind: skill
+version: 0.1.0
+area: llm
+platforms: [claude, codex]
+summary: 검색 성능과 답변 품질을 나눠 측정하며 RAG를 만들거나 고칩니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: [embeddings, vector-db]
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

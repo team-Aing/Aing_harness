@@ -1,0 +1,17 @@
+id: transformers-finetune
+kind: skill
+version: 0.1.0
+area: training
+platforms: [claude, codex]
+summary: 언어 모델 파인튜닝의 토큰화, LoRA, 저장 단계를 점검합니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: [transformers, peft]
+  tools: []
+  signals: [training_code]
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

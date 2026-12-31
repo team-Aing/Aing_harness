@@ -1,0 +1,17 @@
+id: model-eval
+kind: skill
+version: 0.1.0
+area: evaluation
+platforms: [claude, codex]
+summary: 기준 모델, 클래스별 지표, 오류 분석을 담은 평가 보고를 만듭니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: [training_code]
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

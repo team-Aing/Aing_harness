@@ -1,0 +1,6 @@
+name: RAG
+description: 문서 검색과 답변 생성을 나눠 측정하고, 모델 호출의 출력 검증과 비용 기록을 갖춥니다.
+items:
+  - rag-pipeline
+  - llm-app
+  - secret-guard

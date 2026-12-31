@@ -1,0 +1,17 @@
+id: training-diagnoser
+kind: agent
+version: 0.1.0
+area: training
+platforms: [claude, codex]
+summary: 학습 로그와 설정을 읽고 문제의 원인 후보와 확인 방법을 알려줍니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: []
+  tools: []
+  signals: [training_code]
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null

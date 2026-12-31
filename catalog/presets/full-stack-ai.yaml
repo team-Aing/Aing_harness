@@ -1,0 +1,11 @@
+name: 풀스택과 AI
+description: 화면, API, 모델 호출이 함께 있는 서비스에서 타입 일치와 주요 사용자 흐름까지 확인합니다.
+items:
+  - nextjs-arch
+  - fastapi-arch
+  - api-contract
+  - e2e-check
+  - llm-app
+  - rag-pipeline
+  - model-serving
+  - secret-guard

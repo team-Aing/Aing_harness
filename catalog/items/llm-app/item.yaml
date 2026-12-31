@@ -1,0 +1,17 @@
+id: llm-app
+kind: skill
+version: 0.1.0
+area: llm
+platforms: [claude, codex]
+summary: 프롬프트 버전, 출력 검증, 재시도, 비용 기록을 갖춰 LLM 기능을 만듭니다.
+scope: unit
+requires:
+  all_stacks: [llm-api]
+  any_stacks: []
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null
