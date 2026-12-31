@@ -27,9 +27,24 @@ STACKS = frozenset(
         "kotlin",
         "spring",
         "rust",
+        "opencv",
+        "mediapipe",
+        "database",
     }
 )
-TOOLS = frozenset({"ruff", "eslint", "oxlint", "prettier", "jest", "gradle", "ktlint", "spotless"})
+TOOLS = frozenset(
+    {
+        "ruff",
+        "eslint",
+        "oxlint",
+        "prettier",
+        "jest",
+        "gradle",
+        "ktlint",
+        "spotless",
+        "github-actions",
+    }
+)
 SIGNALS = frozenset({"training_code", "dataset_config", "model_serving", "notebooks"})
 
 WEB_FRAMEWORKS = frozenset({"fastapi", "flask", "litestar"})
@@ -61,6 +76,25 @@ _PACKAGES = {
         "litellm",
         "@anthropic-ai/sdk",
     ),
+    "opencv": (
+        "opencv-python",
+        "opencv-python-headless",
+        "opencv-contrib-python",
+        "opencv-contrib-python-headless",
+    ),
+    "mediapipe": ("mediapipe",),
+    "database": (
+        "sqlalchemy",
+        "sqlmodel",
+        "alembic",
+        "django",
+        "prisma",
+        "@prisma/client",
+        "typeorm",
+        "drizzle-orm",
+        "sequelize",
+        "knex",
+    ),
     "typescript": ("typescript",),
     "react": ("react",),
     "nextjs": ("next",),
@@ -72,6 +106,7 @@ _PACKAGES = {
 }
 _FINDING_BY_PACKAGE = {name: finding for finding, names in _PACKAGES.items() for name in names}
 _LLM_PREFIXES = ("langchain", "@ai-sdk/")
+_WORKFLOW = re.compile(r"\.github/workflows/[^/]+\.ya?ml")
 
 _FILE_PATTERNS = {
     "tsconfig.json": "typescript",
@@ -105,6 +140,8 @@ _COMMENT_END = {"<!--": "-->", "/*": "*/", "//": "\n"}
 def findings_for_package(name: str) -> frozenset[str]:
     if name.startswith(_LLM_PREFIXES):
         return frozenset({"llm-api"})
+    if name.startswith("@mediapipe/"):
+        return frozenset({"mediapipe"})
     finding = _FINDING_BY_PACKAGE.get(name)
     return frozenset({finding}) if finding else frozenset()
 
@@ -115,6 +152,9 @@ def findings_for_file(path: str, text: str | None) -> frozenset[str]:
     found = {finding for pattern, finding in _FILE_PATTERNS.items() if fnmatchcase(name, pattern)}
     if is_python_marker(path):
         found.add("python")
+    # GitHub only runs the workflows at the repository root.
+    if _WORKFLOW.fullmatch(path):
+        found.add("github-actions")
     if text is None:
         return frozenset(found)
 

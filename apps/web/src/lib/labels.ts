@@ -38,6 +38,7 @@ const SIGNAL_LABEL: Record<string, string> = {
   dataset_config: "데이터셋 설정",
   model_serving: "모델 서빙",
   notebooks: "노트북",
+  database: "데이터베이스",
 };
 
 export const requirementLabel = (requirement: string) =>

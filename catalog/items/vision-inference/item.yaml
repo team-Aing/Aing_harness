@@ -1,0 +1,18 @@
+id: vision-inference
+kind: skill
+version: 0.1.0
+area: deployment
+platforms: [claude, codex, antigravity]
+summary: OpenCV·MediaPipe 실시간 영상 추론을 점검하며 작성합니다.
+scope: unit
+requires:
+  all_stacks: []
+  any_stacks: [opencv, mediapipe]
+  tools: []
+  signals: []
+conflicts: []
+shared: []
+verified_with:
+  claude_code: null
+  codex: null
+  antigravity: null

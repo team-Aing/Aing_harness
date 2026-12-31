@@ -20,6 +20,12 @@ def test_file_findings():
     assert "dataset_config" not in findings_for_file("config.yaml", "train: a")
 
 
+def test_github_actions_needs_a_workflow_at_the_repository_root():
+    assert findings_for_file(".github/workflows/ci.yml", None) == {"github-actions"}
+    assert findings_for_file(".github/dependabot.yml", None) == set()
+    assert findings_for_file("vendor/x/.github/workflows/ci.yml", None) == set()
+
+
 def test_jvm_languages():
     assert "java" in findings_for_file("build.gradle", "plugins { id 'java' }")
     assert "java" not in findings_for_file("build.gradle.kts", 'plugins { kotlin("jvm") }')
@@ -37,6 +43,10 @@ def test_jvm_languages():
         ("langchain-openai", {"llm-api"}),
         ("@ai-sdk/anthropic", {"llm-api"}),
         ("next", {"nextjs"}),
+        ("opencv-python-headless", {"opencv"}),
+        ("@mediapipe/tasks-vision", {"mediapipe"}),
+        ("alembic", {"database"}),
+        ("@prisma/client", {"database"}),
         ("ruff", set()),
         ("left-pad", set()),
     ],
@@ -46,7 +56,7 @@ def test_package_findings(name, expected):
 
 
 def test_vocabulary_has_no_overlap():
-    assert len(STACKS | TOOLS | SIGNALS) == len(STACKS) + len(TOOLS) + len(SIGNALS) == 29
+    assert len(STACKS | TOOLS | SIGNALS) == len(STACKS) + len(TOOLS) + len(SIGNALS) == 33
 
 
 @pytest.mark.parametrize("tag", ["!!bool maybe", "!!int ''", "!!timestamp x"])

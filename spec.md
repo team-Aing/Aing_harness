@@ -83,13 +83,13 @@ It provides everything the School-of-Company harness provides, and adds coverage
 
 ## 5. Catalog
 
-There are 72 item types. All of them ship for Claude Code and Antigravity. Codex has no equivalent of the 7 rules, so it gets the other 65.
+There are 77 item types. All of them ship for Claude Code and Antigravity. Codex has no equivalent of the 7 rules, so it gets the other 70.
 
-### 5.1 Base items (55)
+### 5.1 Base items (56)
 
 | Area | Count | Items |
 | --- | --- | --- |
-| Workflow skills | 15 | `planning`, `git-commit`, `write-pr`, `write-issue`, `resolve-reviews`, `handle-feedback`, `review-diff`, `minimal-change`, `refactor-safely`, `systematic-debugging`, `verification-before-completion`, `security-checklist`, `find-skill`, `docker`, `api-design` |
+| Workflow skills | 16 | `planning`, `git-commit`, `write-pr`, `write-issue`, `resolve-reviews`, `handle-feedback`, `review-diff`, `minimal-change`, `refactor-safely`, `systematic-debugging`, `verification-before-completion`, `security-checklist`, `find-skill`, `docker`, `api-design`, `github-actions` |
 | Testing skills | 5 | `test`, `write-test`, `tdd`, `test-quality`, `property-based-testing` |
 | General agents | 5 | `contradiction-finder`, `doc-polisher`, `prompt-polisher`, `silent-failure-hunter`, `web-researcher` |
 | Guard hooks | 2 | `secret-guard`, `command-guard` |
@@ -99,15 +99,18 @@ There are 72 item types. All of them ship for Claude Code and Antigravity. Codex
 | JavaScript and TypeScript | 7 | `nestjs-arch`, `frontend-convention-validator`, `eslint`, `oxlint`, `prettier`, `ts-check`, `jest` |
 | Rust | 4 | `rust-patterns`, `rust-testing`, `rustfmt`, `clippy` |
 
-### 5.2 Full-stack additions (3)
+### 5.2 Full-stack additions (6)
 
 | Item | Kind | Purpose |
 | --- | --- | --- |
 | `nextjs-arch` | Skill | Component structure, data fetching, server and client boundaries |
+| `react-patterns` | Skill | Component state, effects, and rendering in React |
+| `accessibility-check` | Skill | Keyboard, labels, and contrast in the interface |
+| `db-migration` | Skill | Safe schema changes and rollback |
 | `api-contract` | Skill | Check that server schemas and frontend types agree |
 | `e2e-check` | Skill | Verify main user flows in a browser |
 
-### 5.3 AI additions (14)
+### 5.3 AI additions (15)
 
 | Stage | Item | Kind | Purpose |
 | --- | --- | --- | --- |
@@ -121,6 +124,7 @@ There are 72 item types. All of them ship for Claude Code and Antigravity. Codex
 | LLM | `rag-pipeline` | Skill | Chunking, embedding, and retrieval evaluation |
 | LLM | `llm-app` | Skill | Prompt versioning, output validation, and cost measurement |
 | Evaluation | `model-eval` | Skill | Baselines, per-class metrics, and error analysis |
+| Deployment | `vision-inference` | Skill | Camera input, preprocessing, and real-time inference with OpenCV or MediaPipe |
 | Deployment | `model-serving` | Skill | Model loading, batching, and latency measurement |
 | Deployment | `model-release` | Skill | Model cards, license checks, and Hugging Face publishing |
 | Guard | `weight-guard` | Hook | Block commits of model weights and dataset files |
@@ -196,6 +200,9 @@ The analyzer receives a snapshot: the commit SHA, the file list, a truncation fl
 | RAG and LLM apps | Embedding, vector database, or LLM API libraries | `rag-pipeline`, `llm-app` |
 | Model serving | A web framework and an inference library in the same unit | `model-serving` |
 | Notebooks | `.ipynb` files | `notebook-clean` |
+| Camera and image processing | OpenCV or MediaPipe | `vision-inference` |
+| Databases | An ORM or migration library | `db-migration` |
+| GitHub Actions | `.github/workflows/*.yml` | `github-actions` |
 
 Training code means evidence such as an optimizer step, a backward pass, a trainer call, or a YOLO `train` call. `torch` alone is not enough, because inference projects also depend on it.
 
@@ -456,7 +463,7 @@ Write the tests and checklist before the first run. Score violations without kno
 
 | Risk | Response |
 | --- | --- |
-| 72 item types spread quality too thin | Build in milestone order. Add only items that meet section 5.5 |
+| 77 item types spread quality too thin | Build in milestone order. Add only items that meet section 5.5 |
 | Detection is wrong | Show evidence and allow manual changes |
 | Existing configuration is damaged | Preview, conflict choices, and non-destructive merging |
 | Too many items add noise and token cost | Offer strong matches only, and measure token use |

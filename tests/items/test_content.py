@@ -26,6 +26,7 @@ security-checklist            skill repo workflow -
 find-skill                    skill repo workflow -
 docker                        skill repo workflow -
 api-design                    skill repo workflow -
+github-actions                skill repo workflow github-actions
 test                          skill repo testing -
 write-test                    skill repo testing -
 tdd                           skill repo testing -
@@ -59,6 +60,8 @@ gradle-test                   hook  unit jvm gradle
 kotlin-spring-conventions     rule  unit jvm kotlin spring
 nestjs-arch                   skill unit web nestjs
 nextjs-arch                   skill unit web nextjs
+react-patterns                skill unit web react
+accessibility-check           skill unit web react|nextjs
 frontend-convention-validator agent unit web react|nextjs
 api-contract                  skill repo web react|nextjs
 e2e-check                     skill unit web react|nextjs
@@ -82,6 +85,8 @@ rag-pipeline                  skill unit llm embeddings|vector-db
 llm-app                       skill unit llm llm-api
 model-eval                    skill unit evaluation training_code
 model-serving                 skill unit deployment model_serving
+vision-inference              skill unit deployment opencv|mediapipe
+db-migration                  skill unit data database
 model-release                 skill unit deployment training_code
 """
 EXPECTED = {row.split()[0]: row.split()[1:] for row in TABLE.strip().splitlines()}
@@ -136,7 +141,7 @@ def hook_trigger(item_id):
 
 
 def test_catalog_version():
-    assert load_yaml(CATALOG / "catalog.yaml") == {"version": "0.3.0"}
+    assert load_yaml(CATALOG / "catalog.yaml") == {"version": "0.4.0"}
 
 
 @pytest.mark.parametrize("item_id", PRESENT)

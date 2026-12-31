@@ -125,3 +125,10 @@ def test_everything_left_out_is_reported(make_snapshot):
 def test_warnings_never_contain_dependency_lines(make_snapshot):
     files = {"requirements.txt": "git+https://user:secret@e.com/x"}
     assert not any("secret" in w for w in analyze(make_snapshot(files)).warnings)
+
+
+def test_opencv_is_recognized_by_its_import_name():
+    files = {"main.py": "import cv2\nimport mediapipe as mp\n"}
+    entries = tuple(FileEntry(path, len(text)) for path, text in files.items())
+    (unit,) = analyze(Snapshot("0" * 40, entries, False, files)).units
+    assert {"opencv", "mediapipe"} <= set(unit.stacks)

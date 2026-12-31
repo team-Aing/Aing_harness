@@ -24,7 +24,7 @@ MAX_FILE_BYTES = 1_048_576
 _CONFIG_DIRECTORIES = frozenset({"config", "configs", "data"})
 _TEST_DIRECTORIES = frozenset({"test", "tests"})
 _TRAINING_NAMES = ("train", "finetune", "fit")
-_IMPORT_ALIASES = {"faiss": "faiss-cpu"}
+_IMPORT_ALIASES = {"faiss": "faiss-cpu", "cv2": "opencv-python"}
 
 
 def select_files(files: Sequence[FileEntry]) -> tuple[str, ...]:
